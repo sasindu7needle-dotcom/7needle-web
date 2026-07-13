@@ -55,11 +55,29 @@
                                     @endif
                                 </div>
                             </div>
-                            <div style="display: flex; gap: 8px;">
+                            <div style="display: flex; gap: 8px; align-items: center;">
                                 <a href="{{ route('admin.case-studies.items.edit', $cs['id']) }}" class="btn-action-premium btn-edit-premium" style="text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
                                     <svg class="btn-icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                                     Edit
                                 </a>
+
+                                <div class="share-dropdown-wrapper">
+                                    <button type="button" class="btn-action-premium btn-share-premium" onclick="toggleShareDropdown(event, '{{ $cs['id'] }}')" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                                        <svg class="btn-icon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                                        Share
+                                    </button>
+                                    <div class="share-dropdown-menu" id="share-dropdown-{{ $cs['id'] }}">
+                                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(route('case-studies.show', $cs['id'])) }}" target="_blank" class="share-dropdown-item">
+                                            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+                                            Facebook
+                                        </a>
+                                        <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ urlencode(route('case-studies.show', $cs['id'])) }}" target="_blank" class="share-dropdown-item" style="border-top: 1px solid var(--border-light);">
+                                            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                                            LinkedIn
+                                        </a>
+                                    </div>
+                                </div>
+
                                 <button type="button" class="btn-action-premium btn-delete-premium" onclick="deleteCaseStudyConfirm('{{ $cs['id'] }}')">
                                     <svg class="btn-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
                                     Delete
@@ -217,6 +235,28 @@
             'WARNING: This action cannot be undone.'
         );
     }
+
+    function toggleShareDropdown(event, id) {
+        event.stopPropagation();
+        const dropdown = document.getElementById('share-dropdown-' + id);
+        const isOpen = dropdown.classList.contains('show');
+        
+        // Close all share dropdowns first
+        document.querySelectorAll('.share-dropdown-menu').forEach(el => {
+            el.classList.remove('show');
+        });
+        
+        if (!isOpen) {
+            dropdown.classList.add('show');
+        }
+    }
+
+    // Close dropdowns when clicking anywhere else
+    document.addEventListener('click', function() {
+        document.querySelectorAll('.share-dropdown-menu').forEach(el => {
+            el.classList.remove('show');
+        });
+    });
 
     renderAdminCaseStudiesPage();
 </script>

@@ -871,6 +871,19 @@ class AdminController extends Controller
             return $cat['slug'] !== $slug;
         }));
 
+        // Delete case studies images under this category first
+        foreach ($caseStudies as $cs) {
+            if ($cs['category_slug'] === $slug) {
+                $img = $cs['image_url'] ?? '';
+                if (!empty($img) && str_starts_with($img, '/uploads/')) {
+                    $filePath = base_path($img);
+                    if (File::exists($filePath)) {
+                        File::delete($filePath);
+                    }
+                }
+            }
+        }
+
         $newCaseStudies = array_values(array_filter($caseStudies, function ($cs) use ($slug) {
             return $cs['category_slug'] !== $slug;
         }));
@@ -929,6 +942,12 @@ class AdminController extends Controller
         $defaultCsImg = 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=600&h=450&fit=crop';
         $imageUrl = $request->input('image_url') ?: $defaultCsImg;
         if ($request->hasFile('image')) {
+            // Delete old image first if it is local
+            if (!empty($imageUrl) && str_starts_with($imageUrl, '/uploads/')) {
+                $oldPath = base_path($imageUrl);
+                if (File::exists($oldPath)) File::delete($oldPath);
+            }
+
             $file = $request->file('image');
             $uploadFolder = 'uploads/case-studies';
             $uploadPath = base_path($uploadFolder);
@@ -1001,6 +1020,20 @@ class AdminController extends Controller
         $data = $this->getCaseStudiesData();
         $caseStudies = $data['case_studies'] ?? [];
 
+        // Delete case study image file if it is local
+        foreach ($caseStudies as $cs) {
+            if ($cs['id'] === $id) {
+                $img = $cs['image_url'] ?? '';
+                if (!empty($img) && str_starts_with($img, '/uploads/')) {
+                    $filePath = base_path($img);
+                    if (File::exists($filePath)) {
+                        File::delete($filePath);
+                    }
+                }
+                break;
+            }
+        }
+
         $newCaseStudies = array_values(array_filter($caseStudies, function ($cs) use ($id) {
             return $cs['id'] !== $id;
         }));
@@ -1063,6 +1096,12 @@ class AdminController extends Controller
         $avatarUrl = $request->input('avatar_url') ?: $defaultAvatar;
 
         if ($request->hasFile('avatar')) {
+            // Delete old avatar first if it is local
+            if (!empty($avatarUrl) && str_starts_with($avatarUrl, '/uploads/')) {
+                $oldPath = base_path($avatarUrl);
+                if (File::exists($oldPath)) File::delete($oldPath);
+            }
+
             $file = $request->file('avatar');
             $uploadFolder = 'uploads/client-feedback';
             $uploadPath = base_path($uploadFolder);
@@ -1120,6 +1159,20 @@ class AdminController extends Controller
 
         $data = $this->getCaseStudiesData();
         $testimonials = $data['testimonials'] ?? [];
+
+        // Delete testimonial avatar file if it is local
+        foreach ($testimonials as $testimonial) {
+            if ($testimonial['id'] === $id) {
+                $avatar = $testimonial['avatar_url'] ?? '';
+                if (!empty($avatar) && str_starts_with($avatar, '/uploads/')) {
+                    $filePath = base_path($avatar);
+                    if (File::exists($filePath)) {
+                        File::delete($filePath);
+                    }
+                }
+                break;
+            }
+        }
 
         $newTestimonials = array_values(array_filter($testimonials, function ($testimonial) use ($id) {
             return $testimonial['id'] !== $id;
@@ -1759,6 +1812,12 @@ class AdminController extends Controller
         $defaultImg = 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&h=400&fit=crop';
         $imageUrl = $request->input('image_url') ?: $defaultImg;
         if ($request->hasFile('image')) {
+            // Delete old image first if it is local
+            if (!empty($imageUrl) && str_starts_with($imageUrl, '/uploads/')) {
+                $oldPath = base_path($imageUrl);
+                if (File::exists($oldPath)) File::delete($oldPath);
+            }
+
             $file = $request->file('image');
             $uploadFolder = 'uploads/news';
             $uploadPath = base_path($uploadFolder);
@@ -1771,6 +1830,11 @@ class AdminController extends Controller
             $file->move($uploadPath, $fileName);
             $imageUrl = '/' . $uploadFolder . '/' . $fileName;
         } elseif ($request->input('remove_image') === '1') {
+            // Delete old uploaded file if it was custom local file
+            if (!empty($imageUrl) && str_starts_with($imageUrl, '/uploads/')) {
+                $oldPath = base_path($imageUrl);
+                if (File::exists($oldPath)) File::delete($oldPath);
+            }
             $imageUrl = $defaultImg;
         }
 
@@ -1820,7 +1884,7 @@ class AdminController extends Controller
                 $updatedArticles[] = $art;
             } else {
                 $img = $art['image_url'] ?? '';
-                if (!empty($img) && str_starts_with($img, '/uploads/news')) {
+                if (!empty($img) && str_starts_with($img, '/uploads/')) {
                     $filePath = base_path($img);
                     if (File::exists($filePath)) File::delete($filePath);
                 }

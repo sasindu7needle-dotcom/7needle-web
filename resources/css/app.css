@@ -6165,6 +6165,73 @@ tr.table-row-hover:hover {
     box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
 }
 
+/* Share Color Palette Styles */
+.btn-action-premium.btn-share-premium {
+    color: #3b82f6;
+    background: rgba(59, 130, 246, 0.03);
+    border-color: rgba(59, 130, 246, 0.15);
+}
+
+.btn-action-premium.btn-share-premium:hover {
+    color: #ffffff;
+    background: #3b82f6;
+    border-color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+}
+
+/* Share Dropdown Styles */
+.share-dropdown-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.share-dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    margin-top: 6px;
+    background: var(--bg-white);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    box-shadow: var(--shadow-lg);
+    z-index: 100;
+    min-width: 150px;
+    flex-direction: column;
+    overflow: hidden;
+    transition: all 0.2s ease;
+}
+
+.share-dropdown-menu.show {
+    display: flex;
+}
+
+.share-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-dark);
+    text-decoration: none;
+    transition: background-color 0.2s, color 0.2s;
+    cursor: pointer;
+}
+
+.share-dropdown-item:hover {
+    background-color: var(--bg-light);
+    color: var(--primary-blue);
+}
+
+.share-dropdown-item svg {
+    transition: transform 0.2s ease;
+}
+
+.share-dropdown-item:hover svg {
+    transform: scale(1.1);
+}
+
 /* Custom Theme-Colored Scrollbar styling for Webkit and Firefox */
 * {
     scrollbar-width: thin;
