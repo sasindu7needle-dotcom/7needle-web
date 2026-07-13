@@ -48,7 +48,7 @@
                         style="width: 100%; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: var(--bg-page); color: var(--text-dark); outline: none; font-size: 13px;">
                     <input type="hidden" name="remove_hero_img_main" id="remove_hero_img_main" value="0">
                     <div class="admin-img-preview-box">
-                        <img id="hero_img_main_preview" src="{{ $homepageSettings['hero_img_main'] ?? 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&h=600&fit=crop' }}" class="admin-img-preview-img">
+                        <img id="hero_img_main_preview" src="{{ isset($homepageSettings['hero_img_main']) ? asset($homepageSettings['hero_img_main']) : 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&h=600&fit=crop' }}" class="admin-img-preview-img">
                         <div style="flex-grow: 1; min-width: 140px;">
                             <span id="hero_img_main_label" class="admin-img-preview-title">
                                 {{ empty($homepageSettings['hero_img_main']) ? 'Default Image (Applied)' : 'Current Image (Applied)' }}
@@ -69,7 +69,7 @@
                         style="width: 100%; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: var(--bg-page); color: var(--text-dark); outline: none; font-size: 13px;">
                     <input type="hidden" name="remove_hero_img_small" id="remove_hero_img_small" value="0">
                     <div class="admin-img-preview-box">
-                        <img id="hero_img_small_preview" src="{{ $homepageSettings['hero_img_small'] ?? 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=400&h=400&fit=crop' }}" class="admin-img-preview-img">
+                        <img id="hero_img_small_preview" src="{{ isset($homepageSettings['hero_img_small']) ? asset($homepageSettings['hero_img_small']) : 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=400&h=400&fit=crop' }}" class="admin-img-preview-img">
                         <div style="flex-grow: 1; min-width: 140px;">
                             <span id="hero_img_small_label" class="admin-img-preview-title">
                                 {{ empty($homepageSettings['hero_img_small']) ? 'Default Image (Applied)' : 'Current Image (Applied)' }}
@@ -97,7 +97,7 @@
                         <div class="logo-item-card" style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-light); padding: 16px; border-radius: 8px; position: relative; text-align: center;">
                             <input type="hidden" name="existing_client_logos[]" value="{{ $logo }}">
                             <div style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.05); display: inline-flex; justify-content: center; align-items: center; min-height: 40px; width: 100%;">
-                                <img src="{{ $logo }}" style="max-height: 24px; max-width: 100%; object-fit: contain;">
+                                <img src="{{ asset($logo) }}" style="max-height: 24px; max-width: 100%; object-fit: contain;">
                             </div>
                             <button type="button" onclick="this.closest('.logo-item-card').remove(); checkLogoListEmpty();" style="margin-top: 10px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: var(--danger-color); font-size: 11px; font-weight: 600; padding: 6px 8px; border-radius: 4px; cursor: pointer; transition: all var(--transition); width: 100%;">
                                 Remove Logo
@@ -151,7 +151,7 @@
                         style="width: 100%; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: var(--bg-page); color: var(--text-dark); outline: none; font-size: 13px;">
                     <input type="hidden" name="remove_about_img_left" id="remove_about_img_left" value="0">
                     <div class="admin-img-preview-box">
-                        <img id="about_img_left_preview" src="{{ $homepageSettings['about_img_left'] ?? 'https://images.unsplash.com/photo-1553877522-43269d4ea984?w=500&h=700&fit=crop' }}" class="admin-img-preview-img">
+                        <img id="about_img_left_preview" src="{{ isset($homepageSettings['about_img_left']) ? asset($homepageSettings['about_img_left']) : 'https://images.unsplash.com/photo-1553877522-43269d4ea984?w=500&h=700&fit=crop' }}" class="admin-img-preview-img">
                         <div style="flex-grow: 1; min-width: 140px;">
                             <span id="about_img_left_label" class="admin-img-preview-title">
                                 {{ empty($homepageSettings['about_img_left']) ? 'Default Image (Applied)' : 'Current Image (Applied)' }}
@@ -166,20 +166,20 @@
                 <div class="form-group">
                     <label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-gray); margin-bottom: 8px;">About Image Right <span style="color: var(--primary-blue); font-size: 12px; font-weight: 400;">— Recommended: 500 x 700 px</span></label>
                     <input type="file" id="about_img_right" name="about_img_right" accept="image/*" 
-                        onchange="previewImage(this, 'about_img_right_preview', 'about_img_right_label', 'https://images.unsplash.com/photo-1600880292089-90a7e086ee0c?w=500&h=700&fit=crop')" 
+                        onchange="previewImage(this, 'about_img_right_preview', 'about_img_right_label', 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=500&h=700&fit=crop')" 
                         data-is-custom="{{ !empty($homepageSettings['about_img_right']) ? 'true' : 'false' }}"
                         data-saved-src="{{ $homepageSettings['about_img_right'] ?? '' }}"
                         style="width: 100%; padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-light); background: var(--bg-page); color: var(--text-dark); outline: none; font-size: 13px;">
                     <input type="hidden" name="remove_about_img_right" id="remove_about_img_right" value="0">
                     <div class="admin-img-preview-box">
-                        <img id="about_img_right_preview" src="{{ $homepageSettings['about_img_right'] ?? 'https://images.unsplash.com/photo-1600880292089-90a7e086ee0c?w=500&h=700&fit=crop' }}" class="admin-img-preview-img">
+                        <img id="about_img_right_preview" src="{{ isset($homepageSettings['about_img_right']) ? asset($homepageSettings['about_img_right']) : 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=500&h=700&fit=crop' }}" class="admin-img-preview-img">
                         <div style="flex-grow: 1; min-width: 140px;">
                             <span id="about_img_right_label" class="admin-img-preview-title">
                                 {{ empty($homepageSettings['about_img_right']) ? 'Default Image (Applied)' : 'Current Image (Applied)' }}
                             </span>
                             <span class="admin-img-preview-subtitle">Preview</span>
                         </div>
-                        <button type="button" class="btn-remove-image" id="btn_remove_about_img_right" onclick="removeImageField('about_img_right', 'https://images.unsplash.com/photo-1600880292089-90a7e086ee0c?w=500&h=700&fit=crop')" style="display: {{ empty($homepageSettings['about_img_right']) ? 'none' : 'inline-flex' }};" title="Remove Image">
+                        <button type="button" class="btn-remove-image" id="btn_remove_about_img_right" onclick="removeImageField('about_img_right', 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=500&h=700&fit=crop')" style="display: {{ empty($homepageSettings['about_img_right']) ? 'none' : 'inline-flex' }};" title="Remove Image">
                             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                         </button>
                     </div>
@@ -231,17 +231,17 @@
                 </a>
             </div>
 
-            <!-- Card 3: Blog Section -->
+            <!-- Card 3: News Section -->
             <div style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-light); padding: 20px; border-radius: var(--radius-sm); display: flex; flex-direction: column; justify-content: space-between;">
                 <div>
                     <h4 style="color: #ffffff; font-size: 14px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
                         <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--primary-blue);"></span>
-                        From Our Blog Section
+                        From Our News Section
                     </h4>
-                    <p style="color: var(--text-light-gray); font-size: 12px; line-height: 1.5; margin-bottom: 16px;">Renders recent articles and insight posts dynamically. New items must be managed under the Blog panel.</p>
+                    <p style="color: var(--text-light-gray); font-size: 12px; line-height: 1.5; margin-bottom: 16px;">Renders recent news articles and insight posts dynamically. New items must be managed under the News panel.</p>
                 </div>
-                <a href="{{ route('admin.blog') }}" class="status-select" style="width: 100%; border-color: rgba(12, 183, 160, 0.2); color: var(--primary-blue); font-size: 12px; font-weight: 600; text-align: center; text-decoration: none; display: block; box-sizing: border-box;">
-                    Go to Blog Settings &rarr;
+                <a href="{{ route('admin.news') }}" class="status-select" style="width: 100%; border-color: rgba(12, 183, 160, 0.2); color: var(--primary-blue); font-size: 12px; font-weight: 600; text-align: center; text-decoration: none; display: block; box-sizing: border-box;">
+                    Go to News Settings &rarr;
                 </a>
             </div>
 

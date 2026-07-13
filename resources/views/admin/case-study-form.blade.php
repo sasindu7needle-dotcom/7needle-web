@@ -42,6 +42,11 @@
             </div>
 
             <div class="form-group" style="margin-bottom: 20px;">
+                <label for="cs_post_order">Post Order</label>
+                <input type="number" name="post_order" id="cs_post_order" class="form-control" min="1" step="1" placeholder="1" value="{{ $caseStudy['post_order'] ?? '' }}">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 20px;">
                 <label for="cs_title">Project / Client Title</label>
                 <input type="text" name="title" id="cs_title" class="form-control" placeholder="e.g. PropXpert – Simplifying Property Management" value="{{ $caseStudy['title'] ?? '' }}" required>
             </div>
@@ -77,7 +82,7 @@
                 <input type="hidden" name="remove_image" id="remove_cs_image" value="0">
                 
                 <div class="admin-img-preview-box" style="margin-top: 12px; display: flex; align-items: center; gap: 16px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-light); padding: 12px; border-radius: 6px; width: fit-content; max-width: 320px;">
-                    <img id="cs_image_preview" src="{{ $caseStudy['image_url'] ?? 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=600&h=450&fit=crop' }}" class="admin-img-preview-img" style="width: 80px; height: 60px; object-fit: cover; border-radius: 4px;">
+                    <img id="cs_image_preview" src="{{ isset($caseStudy['image_url']) ? asset($caseStudy['image_url']) : 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=600&h=450&fit=crop' }}" class="admin-img-preview-img" style="width: 80px; height: 60px; object-fit: cover; border-radius: 4px;">
                     <div style="flex-grow: 1; min-width: 140px;">
                         <span id="cs_image_label" class="admin-img-preview-title" style="font-size: 12px; font-weight: 600; color: var(--text-gray);">{{ isset($caseStudy['image_url']) ? 'Current Image (Applied)' : 'Default Image (Applied)' }}</span>
                         <span class="admin-img-preview-subtitle" style="display: block; font-size: 10px; color: var(--text-light-gray); margin-top: 2px;">Image Preview</span>

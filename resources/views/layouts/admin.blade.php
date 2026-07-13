@@ -18,9 +18,16 @@
     <!-- NAV BAR -->
     <nav class="admin-nav">
         <div class="admin-nav-inner">
-            <a href="/" class="logo">
-                <img src="{{ asset('logo/logo.png') }}" alt="7Needle Logo">
-            </a>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button type="button" class="admin-sidebar-toggle" id="adminSidebarToggle" onclick="toggleAdminSidebar()">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+                    </svg>
+                </button>
+                <a href="/" class="logo">
+                    <img src="{{ asset('logo/logo.png') }}" alt="7Needle Logo">
+                </a>
+            </div>
             <div class="user-menu">
                 <div class="user-badge">
                     <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
@@ -36,11 +43,14 @@
         </div>
     </nav>
 
+    <!-- Admin Sidebar Overlay -->
+    <div class="admin-sidebar-overlay" id="adminSidebarOverlay" onclick="closeAdminSidebar()"></div>
+
     <!-- TWO-COLUMN WORKSPACE WRAPPER -->
     <div class="admin-layout-wrapper">
         
         <!-- SIDEBAR PANEL -->
-        <aside class="admin-sidebar">
+        <aside class="admin-sidebar" id="adminSidebar">
             <div class="sidebar-title">Page Customizer</div>
             <div class="sidebar-menu">
                 <a href="{{ route('admin.dashboard') }}" class="sidebar-link @if(Route::is('admin.dashboard')) active @endif">
@@ -55,7 +65,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
                         </svg>
                         <span>Case Studies</span>
-                        <svg class="dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" style="margin-left: auto; width: 10px; height: 10px; transition: transform 0.2s;">
+                        <svg class="dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" style="margin-left: auto; width: 10px; height: 10px; transition: transform 0.2s; @if(Route::is('admin.case-studies.*')) transform: rotate(180deg); @endif">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                         </svg>
                     </button>
@@ -83,23 +93,55 @@
                     </svg>
                     <span>Services</span>
                 </a>
-                <a href="{{ route('admin.careers') }}" class="sidebar-link @if(Route::is('admin.careers')) active @endif">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 4a2 2 0 00-2-2m2 2a2 2 0 11-4 0m4 0a2 2 0 01-2 2m-2-2H9m3 4H9m1.5 4h-1.5"/>
-                    </svg>
-                    <span>Careers</span>
-                </a>
-                <a href="{{ route('admin.blog') }}" class="sidebar-link @if(Route::is('admin.blog')) active @endif">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1M9 9h6m-6 4h6m-6 4h3"/>
-                    </svg>
-                    <span>Blog</span>
-                </a>
+                <div class="sidebar-dropdown-wrapper @if(Route::is('admin.careers') || Route::is('admin.careers.applications')) open @endif">
+                    <button type="button" class="sidebar-link dropdown-toggle" onclick="toggleSidebarDropdown(this)">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 4a2 2 0 00-2-2m2 2a2 2 0 11-4 0m4 0a2 2 0 01-2 2m-2-2H9m3 4H9m1.5 4h-1.5"/>
+                        </svg>
+                        <span>Careers</span>
+                        <svg class="dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" style="margin-left: auto; width: 10px; height: 10px; transition: transform 0.2s; @if(Route::is('admin.careers') || Route::is('admin.careers.applications')) transform: rotate(180deg); @endif">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                        </svg>
+                    </button>
+                    <div class="sidebar-dropdown-menu" style="@if(Route::is('admin.careers') || Route::is('admin.careers.applications')) display: flex; @else display: none; @endif">
+                        <a href="{{ route('admin.careers') }}" class="sidebar-link sub-link @if(Route::is('admin.careers')) active @endif">
+                            <span>Customize Page</span>
+                        </a>
+                        <a href="{{ route('admin.careers.applications') }}" class="sidebar-link sub-link @if(Route::is('admin.careers.applications')) active @endif">
+                            <span>Applications</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="sidebar-dropdown-wrapper @if(Route::is('admin.news*')) open @endif">
+                    <button type="button" class="sidebar-link dropdown-toggle" onclick="toggleSidebarDropdown(this)">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1M9 9h6m-6 4h6m-6 4h3"/>
+                        </svg>
+                        <span>News</span>
+                        <svg class="dropdown-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" style="margin-left: auto; width: 10px; height: 10px; transition: transform 0.2s; @if(Route::is('admin.news*')) transform: rotate(180deg); @endif">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                        </svg>
+                    </button>
+                    <div class="sidebar-dropdown-menu" style="@if(Route::is('admin.news*')) display: flex; @else display: none; @endif">
+                        <a href="{{ route('admin.news') }}" class="sidebar-link sub-link @if(Route::is('admin.news') && !Route::is('admin.news.articles*')) active @endif">
+                            <span>Customize Page</span>
+                        </a>
+                        <a href="{{ route('admin.news.articles') }}" class="sidebar-link sub-link @if(Route::is('admin.news.articles*')) active @endif">
+                            <span>Articles</span>
+                        </a>
+                    </div>
+                </div>
                 <a href="{{ route('admin.contact') }}" class="sidebar-link @if(Route::is('admin.contact')) active @endif">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                     </svg>
                     <span>Contact Us</span>
+                </a>
+                <a href="{{ route('admin.header-footer') }}" class="sidebar-link @if(Route::is('admin.header-footer')) active @endif">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                    </svg>
+                    <span>Header & Footer</span>
                 </a>
             </div>
         </aside>
@@ -191,6 +233,27 @@
             }
         }
 
+        /* Admin sidebar drawer toggle */
+        function toggleAdminSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            const overlay = document.getElementById('adminSidebarOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        function closeAdminSidebar() {
+            document.getElementById('adminSidebar').classList.remove('open');
+            document.getElementById('adminSidebarOverlay').classList.remove('active');
+        }
+
+        /* Close sidebar when a sidebar link is clicked (on mobile) */
+        document.querySelectorAll('.admin-sidebar .sidebar-link:not(.dropdown-toggle)').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 992) {
+                    closeAdminSidebar();
+                }
+            });
+        });
         function showToast(message, type = 'success') {
             let container = document.getElementById('toast-container');
             if (!container) {
@@ -230,6 +293,58 @@
                 }, 300);
             }, 4000);
         }
+
+        // Custom select dropdown event handlers
+        function toggleCustomSelect(trigger) {
+            const wrapper = trigger.closest('.custom-select-wrapper');
+            const isOpen = wrapper.classList.contains('open');
+            
+            document.querySelectorAll('.custom-select-wrapper').forEach(w => {
+                if (w !== wrapper) w.classList.remove('open');
+            });
+            
+            if (isOpen) {
+                wrapper.classList.remove('open');
+            } else {
+                wrapper.classList.add('open');
+            }
+        }
+
+        function selectCustomOption(option) {
+            const wrapper = option.closest('.custom-select-wrapper');
+            const trigger = wrapper.querySelector('.custom-select-trigger');
+            const label = trigger.querySelector('.custom-select-label');
+            const hiddenInput = wrapper.querySelector('input[type="hidden"]');
+            
+            const value = option.dataset.value;
+            const text = option.textContent.trim();
+            
+            hiddenInput.value = value;
+            label.textContent = text;
+            
+            wrapper.querySelectorAll('.custom-select-option').forEach(opt => {
+                opt.classList.toggle('selected', opt === option);
+            });
+            
+            wrapper.classList.remove('open');
+            hiddenInput.dispatchEvent(new Event('change'));
+        }
+
+        // Close when clicking outside custom dropdowns
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.custom-select-wrapper')) {
+                document.querySelectorAll('.custom-select-wrapper').forEach(w => {
+                    w.classList.remove('open');
+                });
+            }
+        });
+
+        @if(session('success'))
+            showToast("{{ session('success') }}", 'success');
+        @endif
+        @if(session('error'))
+            showToast("{{ session('error') }}", 'error');
+        @endif
     </script>
     @yield('scripts')
 </body>

@@ -217,29 +217,22 @@ class AdminController extends Controller
 
         // Handle Image Uploads
         $uploadFolder = 'uploads/homepage';
-        $rootUploadPath = base_path($uploadFolder);
-        $publicUploadPath = public_path($uploadFolder);
+        $uploadPath = base_path($uploadFolder);
 
-        // Ensure directories exist
-        if (!File::exists($rootUploadPath)) {
-            File::makeDirectory($rootUploadPath, 0755, true);
-        }
-        if (!File::exists($publicUploadPath)) {
-            File::makeDirectory($publicUploadPath, 0755, true);
+        // Ensure directory exists
+        if (!File::exists($uploadPath)) {
+            File::makeDirectory($uploadPath, 0755, true);
         }
 
         if ($request->hasFile('hero_img_main')) {
             $file = $request->file('hero_img_main');
             $fileName = 'hero_main_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($publicUploadPath, $fileName);
-            File::copy($publicUploadPath . '/' . $fileName, $rootUploadPath . '/' . $fileName);
+            $file->move($uploadPath, $fileName);
             $settings['hero_img_main'] = '/' . $uploadFolder . '/' . $fileName;
         } elseif ($request->input('remove_hero_img_main') === '1') {
             if (!empty($settings['hero_img_main'])) {
-                $oldPath = public_path($settings['hero_img_main']);
-                $oldRootPath = base_path($settings['hero_img_main']);
+                $oldPath = base_path($settings['hero_img_main']);
                 if (File::exists($oldPath)) File::delete($oldPath);
-                if (File::exists($oldRootPath)) File::delete($oldRootPath);
             }
             unset($settings['hero_img_main']);
         }
@@ -247,15 +240,12 @@ class AdminController extends Controller
         if ($request->hasFile('hero_img_small')) {
             $file = $request->file('hero_img_small');
             $fileName = 'hero_small_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($publicUploadPath, $fileName);
-            File::copy($publicUploadPath . '/' . $fileName, $rootUploadPath . '/' . $fileName);
+            $file->move($uploadPath, $fileName);
             $settings['hero_img_small'] = '/' . $uploadFolder . '/' . $fileName;
         } elseif ($request->input('remove_hero_img_small') === '1') {
             if (!empty($settings['hero_img_small'])) {
-                $oldPath = public_path($settings['hero_img_small']);
-                $oldRootPath = base_path($settings['hero_img_small']);
+                $oldPath = base_path($settings['hero_img_small']);
                 if (File::exists($oldPath)) File::delete($oldPath);
-                if (File::exists($oldRootPath)) File::delete($oldRootPath);
             }
             unset($settings['hero_img_small']);
         }
@@ -263,15 +253,12 @@ class AdminController extends Controller
         if ($request->hasFile('about_img_left')) {
             $file = $request->file('about_img_left');
             $fileName = 'about_left_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($publicUploadPath, $fileName);
-            File::copy($publicUploadPath . '/' . $fileName, $rootUploadPath . '/' . $fileName);
+            $file->move($uploadPath, $fileName);
             $settings['about_img_left'] = '/' . $uploadFolder . '/' . $fileName;
         } elseif ($request->input('remove_about_img_left') === '1') {
             if (!empty($settings['about_img_left'])) {
-                $oldPath = public_path($settings['about_img_left']);
-                $oldRootPath = base_path($settings['about_img_left']);
+                $oldPath = base_path($settings['about_img_left']);
                 if (File::exists($oldPath)) File::delete($oldPath);
-                if (File::exists($oldRootPath)) File::delete($oldRootPath);
             }
             unset($settings['about_img_left']);
         }
@@ -279,15 +266,12 @@ class AdminController extends Controller
         if ($request->hasFile('about_img_right')) {
             $file = $request->file('about_img_right');
             $fileName = 'about_right_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($publicUploadPath, $fileName);
-            File::copy($publicUploadPath . '/' . $fileName, $rootUploadPath . '/' . $fileName);
+            $file->move($uploadPath, $fileName);
             $settings['about_img_right'] = '/' . $uploadFolder . '/' . $fileName;
         } elseif ($request->input('remove_about_img_right') === '1') {
             if (!empty($settings['about_img_right'])) {
-                $oldPath = public_path($settings['about_img_right']);
-                $oldRootPath = base_path($settings['about_img_right']);
+                $oldPath = base_path($settings['about_img_right']);
                 if (File::exists($oldPath)) File::delete($oldPath);
-                if (File::exists($oldRootPath)) File::delete($oldRootPath);
             }
             unset($settings['about_img_right']);
         }
@@ -298,8 +282,7 @@ class AdminController extends Controller
         if ($request->hasFile('new_client_logos')) {
             foreach ($request->file('new_client_logos') as $file) {
                 $fileName = 'client_logo_' . uniqid() . '_' . time() . '.' . $file->getClientOriginalExtension();
-                $file->move($publicUploadPath, $fileName);
-                File::copy($publicUploadPath . '/' . $fileName, $rootUploadPath . '/' . $fileName);
+                $file->move($uploadPath, $fileName);
                 $clientLogos[] = '/' . $uploadFolder . '/' . $fileName;
             }
         }
@@ -319,8 +302,8 @@ class AdminController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
-            'service' => 'required|string',
-            'budget' => 'required|string',
+            'service' => 'nullable|string',
+            'budget' => 'nullable|string',
             'company' => 'nullable|string|max:255',
             'message' => 'required|string',
         ]);
@@ -336,8 +319,8 @@ class AdminController extends Controller
             'name' => $request->input('name'),
             'email' => $request->input('email'),
             'company' => $request->input('company') ?: 'N/A',
-            'service' => $request->input('service'),
-            'budget' => $request->input('budget'),
+            'service' => $request->input('service') ?: 'N/A',
+            'budget' => $request->input('budget') ?: 'N/A',
             'message' => $request->input('message'),
             'status' => 'New',
             'created_at' => now()->format('Y-m-d H:i:s'),
@@ -479,6 +462,48 @@ class AdminController extends Controller
         return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
     }
 
+    public function bulkDeleteSubmissions(Request $request, $type)
+    {
+        if (!Session::has('admin_logged_in')) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
+        }
+
+        $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'integer'
+        ]);
+
+        $ids = array_map('intval', $request->input('ids'));
+
+        if ($type === 'contact') {
+            $path = $this->getContactSubmissionsPath();
+        } elseif ($type === 'career') {
+            $path = $this->getCareerApplicationsPath();
+        } else {
+            return response()->json(['success' => false, 'message' => 'Invalid type'], 400);
+        }
+
+        if (!File::exists($path)) {
+            return response()->json(['success' => false, 'message' => 'Data not found'], 404);
+        }
+
+        $items = json_decode(File::get($path), true) ?: [];
+        $originalCount = count($items);
+
+        $items = array_values(array_filter($items, function ($item) use ($ids) {
+            return !in_array((int)$item['id'], $ids, true);
+        }));
+
+        File::put($path, json_encode($items, JSON_PRETTY_PRINT));
+
+        $deletedCount = $originalCount - count($items);
+
+        return response()->json([
+            'success' => true, 
+            'message' => "Successfully deleted {$deletedCount} applications."
+        ]);
+    }
+
     public function showCategories()
     {
         if (!Session::has('admin_logged_in')) {
@@ -539,7 +564,8 @@ class AdminController extends Controller
         }
         $data = $this->getCaseStudiesData();
         $testimonials = $data['testimonials'] ?? [];
-        return view('admin.client-feedback', compact('testimonials'));
+        $showTestimonials = (bool) ($data['show_testimonials'] ?? true);
+        return view('admin.client-feedback', compact('testimonials', 'showTestimonials'));
     }
 
     private function getCaseStudiesPath()
@@ -617,6 +643,7 @@ class AdminController extends Controller
                 'case_studies' => [
                     [
                         'id' => 'cs_1',
+                        'post_order' => 1,
                         'category_slug' => 'development',
                         'title' => 'PropXpert – Simplifying Property Management',
                         'description' => 'A custom property management portal streamlining tenant communications, maintenance tracking, rent payments, and operational reporting.',
@@ -627,6 +654,7 @@ class AdminController extends Controller
                     ],
                     [
                         'id' => 'cs_2',
+                        'post_order' => 2,
                         'category_slug' => 'development',
                         'title' => 'Developing a Custom E-Learning Platform for Nadeesha Karalage',
                         'description' => 'High-scalability digital learning environment offering live interactive classroom sessions, on-demand video streaming, and detailed progress metrics.',
@@ -637,6 +665,7 @@ class AdminController extends Controller
                     ],
                     [
                         'id' => 'cs_3',
+                        'post_order' => 3,
                         'category_slug' => 'ecommerce',
                         'title' => 'Cloud Migration for Retail Leader',
                         'description' => 'Transitioned a legacy on-premise online store to a cloud-native, auto-scaling AWS architecture to handle peak traffic during global sales events.',
@@ -647,6 +676,7 @@ class AdminController extends Controller
                     ],
                     [
                         'id' => 'cs_4',
+                        'post_order' => 4,
                         'category_slug' => 'ecommerce',
                         'title' => 'Global Bank Digital Transformation',
                         'description' => 'Modernized internal customer portals, digital checkout systems, and transactional processing mechanisms for multinational banking operations.',
@@ -657,6 +687,7 @@ class AdminController extends Controller
                     ],
                     [
                         'id' => 'cs_5',
+                        'post_order' => 5,
                         'category_slug' => 'ai-ml',
                         'title' => 'AI-Powered Diagnostic Platform',
                         'description' => 'Designed an intelligent healthtech computer vision model capable of detecting skeletal anomalies in X-rays and MRI scans.',
@@ -667,6 +698,7 @@ class AdminController extends Controller
                     ],
                     [
                         'id' => 'cs_6',
+                        'post_order' => 6,
                         'category_slug' => 'ai-ml',
                         'title' => 'Smart Factory & IoT Integration',
                         'description' => 'Constructed an end-to-end industrial IoT telemetry stream to monitor assembly lines and run predictive maintenance analytics.',
@@ -677,6 +709,7 @@ class AdminController extends Controller
                     ],
                     [
                         'id' => 'cs_7',
+                        'post_order' => 7,
                         'category_slug' => 'seo',
                         'title' => 'Organic Growth SEO Campaign',
                         'description' => 'Re-architected site hierarchies, enhanced core web vitals, and developed targeted keyword campaigns for a prominent travel portal.',
@@ -687,6 +720,7 @@ class AdminController extends Controller
                     ],
                     [
                         'id' => 'cs_8',
+                        'post_order' => 8,
                         'category_slug' => 'ar-vr',
                         'title' => 'AR Training Suite for Telecom',
                         'description' => 'Created immersive training manuals enabling on-site technicians to learn fiber optics assembly using interactive spatial headsets.',
@@ -697,6 +731,7 @@ class AdminController extends Controller
                     ],
                     [
                         'id' => 'cs_9',
+                        'post_order' => 9,
                         'category_slug' => 'development',
                         'title' => 'SaaS Dashboard Redesign',
                         'description' => 'Redesigned the complex interface of an enterprise marketing intelligence platform to improve user activation metrics.',
@@ -706,16 +741,52 @@ class AdminController extends Controller
                         'link' => '/contact'
                     ]
                 ],
+                'show_testimonials' => true,
                 'testimonials' => $this->getDefaultClientFeedback(),
             ];
             File::put($path, json_encode($defaultData, JSON_PRETTY_PRINT));
             return $defaultData;
         }
         $data = json_decode(File::get($path), true) ?: ['categories' => [], 'case_studies' => []];
+        $shouldPersist = false;
+
+        if (!isset($data['case_studies']) || !is_array($data['case_studies'])) {
+            $data['case_studies'] = [];
+            $shouldPersist = true;
+        }
+
+        foreach ($data['case_studies'] as $index => &$caseStudy) {
+            if (!isset($caseStudy['post_order']) || !is_numeric($caseStudy['post_order'])) {
+                $caseStudy['post_order'] = $index + 1;
+                $shouldPersist = true;
+            } else {
+                $caseStudy['post_order'] = (int) $caseStudy['post_order'];
+            }
+        }
+        unset($caseStudy);
+
+        usort($data['case_studies'], function ($a, $b) {
+            $orderCompare = ((int) ($b['post_order'] ?? 0)) <=> ((int) ($a['post_order'] ?? 0));
+            if ($orderCompare !== 0) {
+                return $orderCompare;
+            }
+
+            return strcmp((string) ($a['title'] ?? ''), (string) ($b['title'] ?? ''));
+        });
+
         if (!isset($data['testimonials']) || !is_array($data['testimonials'])) {
             $data['testimonials'] = $this->getDefaultClientFeedback();
+            $shouldPersist = true;
+        }
+        if (!array_key_exists('show_testimonials', $data)) {
+            $data['show_testimonials'] = true;
+            $shouldPersist = true;
+        }
+
+        if ($shouldPersist) {
             File::put($path, json_encode($data, JSON_PRETTY_PRINT));
         }
+
         return $data;
     }
 
@@ -823,6 +894,7 @@ class AdminController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'full_details' => 'nullable|string',
+            'post_order' => 'nullable|integer|min:1',
             'metric' => 'nullable|string|max:255',
             'tags' => 'required|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096',
@@ -842,6 +914,9 @@ class AdminController extends Controller
 
         $title = $request->input('title');
         $description = $request->input('description');
+        $postOrder = $request->filled('post_order')
+            ? (int) $request->input('post_order')
+            : count($caseStudies) + 1;
         $metric = $request->input('metric') ?: '';
         $categorySlug = $request->input('category_slug');
         $link = $request->input('link') ?: '';
@@ -856,33 +931,27 @@ class AdminController extends Controller
         if ($request->hasFile('image')) {
             $file = $request->file('image');
             $uploadFolder = 'uploads/case-studies';
-            $rootUploadPath = base_path($uploadFolder);
-            $publicUploadPath = public_path($uploadFolder);
+            $uploadPath = base_path($uploadFolder);
 
-            if (!File::exists($rootUploadPath)) {
-                File::makeDirectory($rootUploadPath, 0755, true);
-            }
-            if (!File::exists($publicUploadPath)) {
-                File::makeDirectory($publicUploadPath, 0755, true);
+            if (!File::exists($uploadPath)) {
+                File::makeDirectory($uploadPath, 0755, true);
             }
 
             $fileName = 'cs_' . uniqid() . '_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($publicUploadPath, $fileName);
-            File::copy($publicUploadPath . '/' . $fileName, $rootUploadPath . '/' . $fileName);
+            $file->move($uploadPath, $fileName);
             $imageUrl = '/' . $uploadFolder . '/' . $fileName;
         } elseif ($request->input('remove_image') === '1') {
             // Delete old uploaded file if it was custom local file
             if (!empty($imageUrl) && str_starts_with($imageUrl, '/uploads/')) {
-                $oldPath = public_path($imageUrl);
-                $oldRootPath = base_path($imageUrl);
+                $oldPath = base_path($imageUrl);
                 if (File::exists($oldPath)) File::delete($oldPath);
-                if (File::exists($oldRootPath)) File::delete($oldRootPath);
             }
             $imageUrl = $defaultCsImg;
         }
 
         $updatedCS = [
             'id' => $id,
+            'post_order' => $postOrder,
             'category_slug' => $categorySlug,
             'title' => $title,
             'description' => $description,
@@ -908,6 +977,15 @@ class AdminController extends Controller
             $caseStudies[] = $updatedCS;
         }
 
+        usort($caseStudies, function ($a, $b) {
+            $orderCompare = ((int) ($b['post_order'] ?? 0)) <=> ((int) ($a['post_order'] ?? 0));
+            if ($orderCompare !== 0) {
+                return $orderCompare;
+            }
+
+            return strcmp((string) ($a['title'] ?? ''), (string) ($b['title'] ?? ''));
+        });
+
         $data['case_studies'] = $caseStudies;
         File::put($this->getCaseStudiesPath(), json_encode($data, JSON_PRETTY_PRINT));
 
@@ -931,6 +1009,28 @@ class AdminController extends Controller
         File::put($this->getCaseStudiesPath(), json_encode($data, JSON_PRETTY_PRINT));
 
         return response()->json(['success' => true, 'message' => 'Case study deleted successfully.']);
+    }
+
+    public function saveClientFeedbackSettings(Request $request)
+    {
+        if (!Session::has('admin_logged_in')) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
+        }
+
+        $request->validate([
+            'show_testimonials' => 'required|boolean',
+        ]);
+
+        $data = $this->getCaseStudiesData();
+        $data['show_testimonials'] = $request->boolean('show_testimonials');
+        File::put($this->getCaseStudiesPath(), json_encode($data, JSON_PRETTY_PRINT));
+
+        return response()->json([
+            'success' => true,
+            'message' => $data['show_testimonials']
+                ? 'Client feedback section is now visible.'
+                : 'Client feedback section is now hidden.',
+        ]);
     }
 
     public function saveClientFeedback(Request $request)
@@ -965,26 +1065,19 @@ class AdminController extends Controller
         if ($request->hasFile('avatar')) {
             $file = $request->file('avatar');
             $uploadFolder = 'uploads/client-feedback';
-            $rootUploadPath = base_path($uploadFolder);
-            $publicUploadPath = public_path($uploadFolder);
+            $uploadPath = base_path($uploadFolder);
 
-            if (!File::exists($rootUploadPath)) {
-                File::makeDirectory($rootUploadPath, 0755, true);
-            }
-            if (!File::exists($publicUploadPath)) {
-                File::makeDirectory($publicUploadPath, 0755, true);
+            if (!File::exists($uploadPath)) {
+                File::makeDirectory($uploadPath, 0755, true);
             }
 
             $fileName = 'feedback_' . uniqid() . '_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($publicUploadPath, $fileName);
-            File::copy($publicUploadPath . '/' . $fileName, $rootUploadPath . '/' . $fileName);
+            $file->move($uploadPath, $fileName);
             $avatarUrl = '/' . $uploadFolder . '/' . $fileName;
         } elseif ($request->input('remove_avatar') === '1') {
             if (!empty($avatarUrl) && str_starts_with($avatarUrl, '/uploads/')) {
-                $oldPath = public_path($avatarUrl);
-                $oldRootPath = base_path($avatarUrl);
+                $oldPath = base_path($avatarUrl);
                 if (File::exists($oldPath)) File::delete($oldPath);
-                if (File::exists($oldRootPath)) File::delete($oldRootPath);
             }
             $avatarUrl = $defaultAvatar;
         }
@@ -1038,12 +1131,243 @@ class AdminController extends Controller
         return response()->json(['success' => true, 'message' => 'Client feedback deleted successfully.']);
     }
 
+    private function getPageSettingsPath($page)
+    {
+        return storage_path('app/' . $page . '_settings.json');
+    }
+
+    public function getPageSettings($page)
+    {
+        $defaults = $this->getDefaultPageSettings($page);
+        $path = $this->getPageSettingsPath($page);
+
+        if (!File::exists($path)) {
+            return $defaults;
+        }
+
+        $saved = json_decode(File::get($path), true) ?: [];
+        
+        foreach (['values', 'team', 'services', 'jobs', 'articles'] as $listField) {
+            if (array_key_exists($listField, $saved)) {
+                unset($defaults[$listField]);
+            }
+        }
+
+        return array_replace_recursive($defaults, $saved);
+    }
+
+    private function getDefaultPageSettings($page)
+    {
+        $defaults = [
+            'about' => [
+                'hero_label' => 'WHO WE ARE',
+                'hero_title' => 'We Are Builders, Thinkers & Innovators',
+                'hero_desc' => 'At 7Needle, we design, engineer, and optimize high-tech business solutions that propel companies forward in a digital-first economy.',
+                'stat_one_number' => '3+',
+                'stat_one_label' => 'Years of Excellence',
+                'stat_two_number' => '50+',
+                'stat_two_label' => 'Projects Completed',
+                'philosophy_label' => 'OUR PHILOSOPHY',
+                'philosophy_title' => 'Fusing Strategy With Pure Technical Execution',
+                'philosophy_body_one' => 'At 7Needle, we work differently. We partner directly with our clients to fuse marketing strategy, AI-assisted creative, and pixel-perfect engineering into one connected process, instead of three disconnected ones.',
+                'philosophy_body_two' => "From AI-generated campaign visuals to custom Laravel built to convert, we've spent years helping brands launch faster, market smarter, and scale infrastructure that holds up under real traffic - not just demo traffic.",
+                'cta_title' => 'Ready to Transform Your Operations?',
+                'cta_desc' => 'Contact our consultants today. We will run an audit on your software stack and draft a custom development plan for your business.',
+                'cta_button_text' => 'Schedule A Consultation',
+                'cta_button_link' => '/contact',
+                'values_label' => 'OUR FOUNDATION',
+                'values_title' => 'Core Values We Hold Close',
+                'values_desc' => 'These values define how we treat our clients, how we design software, and how we interact as a global team.',
+                'values' => [
+                    [
+                        'title' => 'Integrity',
+                        'desc' => 'We build secure systems, maintain transparent billing practices, and offer realistic scopes and deliverables.',
+                        'icon' => 'dollar'
+                    ],
+                    [
+                        'title' => 'Innovation',
+                        'desc' => 'From advanced machine learning agents to immersive AR/VR spatial interfaces, we continuously integrate emerging tech.',
+                        'icon' => 'bolt'
+                    ],
+                    [
+                        'title' => 'Collaboration',
+                        'desc' => 'We work in lockstep with internal teams, fostering transparent timelines and maintaining high communications standards.',
+                        'icon' => 'users'
+                    ],
+                    [
+                        'title' => 'Precision',
+                        'desc' => 'We write clean, well-tested code and architect highly scalable, robust database systems that stand the test of time.',
+                        'icon' => 'shield'
+                    ]
+                ],
+                'team_label' => 'THE BRAINS',
+                'team_title' => 'Our Leadership Team',
+                'team_desc' => 'Driven by industry professionals with decades of cumulative experience in web engineering, AI strategy, and spatial systems design.',
+                'team' => [
+                    [
+                        'name' => 'Nadeesha Karalage',
+                        'role' => 'Founder & CEO',
+                        'desc' => 'Visionary developer and tech strategist driving the company towards next-generation software development and learning ecosystems.',
+                        'img' => 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop&crop=face'
+                    ],
+                    [
+                        'name' => 'Sarah Jenkins',
+                        'role' => 'CTO & Co-Founder',
+                        'desc' => 'Enterprise systems architect and scalability expert who designs robust high-throughput database systems and web server integrations.',
+                        'img' => 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=400&fit=crop&crop=face'
+                    ],
+                    [
+                        'name' => 'Marcus Rivera',
+                        'role' => 'Head of AI & ML',
+                        'desc' => 'Leading our smart solutions team, deploying neural architectures, machine learning inference pipelines, and generative agent frameworks.',
+                        'img' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face'
+                    ],
+                    [
+                        'name' => 'Emily Watson',
+                        'role' => 'Head of UX & UI Design',
+                        'desc' => 'Ensuring all applications, dashboards, and digital user portals offer beautiful interface aesthetics and smooth, intuitive client journeys.',
+                        'img' => 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&h=400&fit=crop&crop=face'
+                    ]
+                ]
+            ],
+            'services' => [
+                'hero_label' => 'WHAT WE DO',
+                'hero_title' => 'End-to-End Digital Capabilities',
+                'hero_desc' => 'We design, build, and optimize high-tech business applications and campaigns that convert visitors, scale traffic, and automate operations.',
+                'stat_one_number' => '10+',
+                'stat_one_label' => 'Specializations',
+                'stat_two_number' => '100%',
+                'stat_two_label' => 'Dedicated Execution',
+                'services' => [
+                    ['title' => 'AI Development', 'description' => 'Building smart solutions, machine learning models, and GenAI integrations.', 'icon' => 'cpu'],
+                    ['title' => 'AR/VR Development', 'description' => 'Creating immersive AR and VR experiences for all industries.', 'icon' => 'box'],
+                    ['title' => 'Website Development', 'description' => 'Comprehensive website development solutions for businesses of all sizes.', 'icon' => 'monitor'],
+                    ['title' => 'UX & UI Design', 'description' => 'Crafting intuitive user experiences with expert design and consulting.', 'icon' => 'layout'],
+                    ['title' => 'Software Development', 'description' => 'Custom software development to address your unique business needs.', 'icon' => 'code'],
+                    ['title' => 'E-Commerce Development', 'description' => 'Comprehensive e-commerce development to boost your online sales.', 'icon' => 'shopping-cart'],
+                    ['title' => 'Search Engine Optimization', 'description' => 'Boost your online visibility with expert search engine optimization (SEO).', 'icon' => 'search'],
+                    ['title' => 'Maintenance and Support', 'description' => 'Consistent maintenance to ensure your website and software perform at their best.', 'icon' => 'settings'],
+                    ['title' => 'Game Development', 'description' => 'Developing engaging, interactive games for multiple platforms.', 'icon' => 'gamepad'],
+                    ['title' => 'Solution Consultancy', 'description' => 'Expert consultation for website development and digital strategy.', 'icon' => 'briefcase'],
+                ],
+                'cta_title' => 'Looking for a Customized Tech Solution?',
+                'cta_desc' => 'Our consulting team can structure a custom development pipeline or SEO campaign suited to your business scale and budget.',
+                'cta_button_text' => 'Get In Touch',
+                'cta_button_link' => '/contact',
+            ],
+            'careers' => [
+                'hero_label' => "WE'RE HIRING",
+                'hero_title' => 'Shape the Future of Digital Innovation',
+                'hero_desc' => 'We are a team of developers, designers, and creatives. We prioritize deep focus, clear ownership, and pixel-perfect technical execution.',
+                'stat_one_number' => '3+',
+                'stat_one_label' => 'Years of Excellence',
+                'stat_two_number' => '50+',
+                'stat_two_label' => 'Projects Completed',
+                'culture_label' => 'OUR CULTURE',
+                'culture_title' => 'Why Join the 7Needle Team?',
+                'culture_desc' => 'We believe in high autonomy, clean engineering, and eliminating unnecessary overhead so you can focus on building outstanding products.',
+                'jobs_label' => 'OPENINGS',
+                'jobs_title' => 'Active Open Positions',
+                'jobs_desc' => 'Explore our current opportunities and apply to join our global engineering and design team.',
+                'jobs' => [
+                    ['role' => 'ai', 'title' => 'AI / Machine Learning Engineer', 'type' => 'Full-time', 'location' => 'Colombo, Sri Lanka', 'salary' => '$90k - $130k / year', 'description' => 'Design and deploy high-performance LLM agents, implement custom GenAI integrations, and build scalable machine learning inference pipelines.', 'tags' => 'Python, PyTorch, LangChain, AWS'],
+                    ['role' => 'fullstack', 'title' => 'Senior Full-Stack Engineer (Laravel & React)', 'type' => 'Full-time', 'location' => 'Colombo, Sri Lanka', 'salary' => '$85k - $120k / year', 'description' => 'Lead the development of scalable SaaS architectures, secure API integrations, and robust database systems while creating smooth reactive user interfaces.', 'tags' => 'Laravel, React, Vite, MySQL'],
+                    ['role' => 'unity', 'title' => 'AR / VR Unity Developer', 'type' => 'Full-time', 'location' => 'Colombo, Sri Lanka', 'salary' => '$90k - $125k / year', 'description' => 'Create cutting-edge immersive spatial computing experiences, design virtual twins, and develop interactive training solutions on multiple platforms.', 'tags' => 'Unity, C#, OpenXR, VisionOS'],
+                ],
+                'application_label' => 'JOIN US',
+                'application_title' => 'Apply Today',
+                'application_desc' => 'Ready to move the needle with us? Fill out the form and submit your application. Our recruitment team reviews every single profile and will get back to you within 3 business days.',
+            ],
+            'news' => [
+                'hero_label' => 'UPDATES & INSIGHTS',
+                'hero_title' => 'Latest News',
+                'hero_desc' => 'Practical advice, deep-dives into emerging tech, and architectural insights written by our engineering and digital consulting teams.',
+                'stat_one_number' => '8+',
+                'stat_one_label' => 'Articles Published',
+                'stat_two_number' => '5+',
+                'stat_two_label' => 'Contributors',
+                'articles' => [
+                    ['title' => "What We've Learned Running GenAI in Production for a Year", 'description' => 'A candid review of token latency, LLM routing strategies, fallback models, database vector performance, and the real costs of serving AI-assisted workflows at scale for enterprise clients.', 'author' => 'Sarah Chen', 'date' => 'Jun 12, 2026', 'read_time' => '5 min read', 'image_url' => 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&h=400&fit=crop'],
+                    ['title' => 'Why We Ditched Our Single Cloud Provider (And What We Learned)', 'description' => "How migrating to a multi-cloud system improved reliability, but introduced latency and complex data sync challenges we didn't expect.", 'author' => 'Marcus Rivera', 'date' => 'Jun 8, 2026', 'read_time' => '7 min read', 'image_url' => 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop'],
+                    ['title' => 'Digital Transformation: A Realistic Guide for Mid-Sized Companies', 'description' => 'Ditch the consulting speak. Here is a practical roadmap to auditing legacy infrastructure and planning incremental software upgrades.', 'author' => 'James Okonkwo', 'date' => 'Jun 3, 2026', 'read_time' => '6 min read', 'image_url' => 'https://images.unsplash.com/photo-1553877522-43269d4ea984?w=600&h=400&fit=crop'],
+                ],
+            ],
+            'contact' => [
+                'hero_label' => 'GET IN TOUCH',
+                'hero_title' => "Let's Build Something Great Together",
+                'hero_desc' => "Have a project inquiry, a technical challenge, or looking for strategic tech guidance? Drop us a line and let's coordinate.",
+                'stat_one_number' => '24h',
+                'stat_one_label' => 'Average Response Time',
+                'stat_two_number' => '100%',
+                'stat_two_label' => 'Technical Integrity',
+                'info_title' => 'Headquarters',
+                'info_desc' => 'Visit our offices or connect with us directly via phone or email.',
+                'address' => '93, Kinsey Rd, Colombo 08, Sri Lanka',
+                'email' => 'info@7needle.com',
+                'phone' => '+94 77 306 7773',
+                'weekday_hours' => '9:00 AM - 5:00 PM',
+                'weekend_hours' => 'Closed',
+                'map_url' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.796328362677!2d79.8747704!3d6.9147565!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae2593a55e07d3b%3A0xbc50b07725ecdfab!2s7+Needle+(Pvt)+Ltd!5e0!3m2!1sen!2slk!4v1710000000000!5m2!1sen!2slk',
+                'form_title' => 'Project Inquiry Form',
+                'form_desc' => 'Fill out this form and a consultant will review your query and provide a project overview.',
+                'success_title' => 'Inquiry Submitted!',
+                'success_desc' => 'Thank you for reaching out to 7Needle. We have received your project details and scheduled them for review. One of our technical directors will get in touch with you within 24 hours.',
+            ],
+        ];
+
+        return $defaults[$page] ?? [];
+    }
+
+    private function requireAdmin()
+    {
+        return Session::has('admin_logged_in');
+    }
+
+    private function savePageSettings($page, array $settings)
+    {
+        if (!File::exists(storage_path('app'))) {
+            File::makeDirectory(storage_path('app'), 0755, true);
+        }
+
+        File::put($this->getPageSettingsPath($page), json_encode($settings, JSON_PRETTY_PRINT));
+    }
+
+    private function parsePipeRows($rows, array $keys)
+    {
+        $items = [];
+        foreach (preg_split('/\r\n|\r|\n/', (string) $rows) as $line) {
+            $line = trim($line);
+            if ($line === '') {
+                continue;
+            }
+
+            $parts = array_map('trim', explode('|', $line));
+            $item = [];
+            foreach ($keys as $index => $key) {
+                $item[$key] = $parts[$index] ?? '';
+            }
+            $items[] = $item;
+        }
+
+        return $items;
+    }
+
+    private function pipeRows(array $items, array $keys)
+    {
+        return implode("\n", array_map(function ($item) use ($keys) {
+            return implode(' | ', array_map(function ($key) use ($item) {
+                return $item[$key] ?? '';
+            }, $keys));
+        }, $items));
+    }
+
     public function showAbout()
     {
         if (!Session::has('admin_logged_in')) {
             return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
         }
-        return view('admin.about');
+        $settings = $this->getPageSettings('about');
+        return view('admin.about', compact('settings'));
     }
 
     public function showServices()
@@ -1051,7 +1375,8 @@ class AdminController extends Controller
         if (!Session::has('admin_logged_in')) {
             return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
         }
-        return view('admin.services');
+        $settings = $this->getPageSettings('services');
+        return view('admin.services', compact('settings'));
     }
 
     public function showCareers()
@@ -1059,15 +1384,34 @@ class AdminController extends Controller
         if (!Session::has('admin_logged_in')) {
             return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
         }
-        return view('admin.careers');
+        $settings = $this->getPageSettings('careers');
+        return view('admin.careers', compact('settings'));
     }
 
-    public function showBlog()
+    public function showCareersApplications()
     {
         if (!Session::has('admin_logged_in')) {
             return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
         }
-        return view('admin.blog');
+        $this->initializeMockData();
+        $settings = $this->getPageSettings('careers');
+        
+        $applicationsPath = $this->getCareerApplicationsPath();
+        $applications = [];
+        if (File::exists($applicationsPath)) {
+            $applications = json_decode(File::get($applicationsPath), true) ?: [];
+        }
+
+        return view('admin.careers-applications', compact('settings', 'applications'));
+    }
+
+    public function showNews()
+    {
+        if (!Session::has('admin_logged_in')) {
+            return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
+        }
+        $settings = $this->getPageSettings('news');
+        return view('admin.news', compact('settings'));
     }
 
     public function showContact()
@@ -1075,6 +1419,557 @@ class AdminController extends Controller
         if (!Session::has('admin_logged_in')) {
             return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
         }
-        return view('admin.contact');
+        $settings = $this->getPageSettings('contact');
+        return view('admin.contact', compact('settings'));
+    }
+
+    public function saveAboutSettings(Request $request)
+    {
+        if (!$this->requireAdmin()) {
+            return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
+        }
+
+        $request->validate([
+            'hero_label' => 'required|string',
+            'hero_title' => 'required|string',
+            'hero_desc' => 'required|string',
+            'stat_one_number' => 'required|string',
+            'stat_one_label' => 'required|string',
+            'stat_two_number' => 'required|string',
+            'stat_two_label' => 'required|string',
+            'philosophy_label' => 'required|string',
+            'philosophy_title' => 'required|string',
+            'philosophy_body_one' => 'required|string',
+            'philosophy_body_two' => 'required|string',
+            'cta_title' => 'required|string',
+            'cta_desc' => 'required|string',
+            'cta_button_text' => 'required|string',
+            'cta_button_link' => 'required|string',
+            'about_img_left' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096',
+            'about_img_right' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096',
+            'remove_about_img_left' => 'nullable|string',
+            'remove_about_img_right' => 'nullable|string',
+            
+            'values_label' => 'required|string',
+            'values_title' => 'required|string',
+            'values_desc' => 'required|string',
+            'values' => 'nullable|array',
+            'values.*.title' => 'required|string',
+            'values.*.desc' => 'required|string',
+            'values.*.icon' => 'required|string',
+            
+            'team_label' => 'required|string',
+            'team_title' => 'required|string',
+            'team_desc' => 'required|string',
+            'team' => 'nullable|array',
+            'team.*.name' => 'required|string',
+            'team.*.role' => 'required|string',
+            'team.*.desc' => 'required|string',
+            'team.*.linkedin' => 'nullable|string',
+            'team_photos' => 'nullable|array',
+            'team_photos.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096',
+        ]);
+
+        $settings = $this->getPageSettings('about');
+
+        // Update text fields
+        $settings['hero_label'] = $request->input('hero_label');
+        $settings['hero_title'] = $request->input('hero_title');
+        $settings['hero_desc'] = $request->input('hero_desc');
+        $settings['stat_one_number'] = $request->input('stat_one_number');
+        $settings['stat_one_label'] = $request->input('stat_one_label');
+        $settings['stat_two_number'] = $request->input('stat_two_number');
+        $settings['stat_two_label'] = $request->input('stat_two_label');
+        $settings['philosophy_label'] = $request->input('philosophy_label');
+        $settings['philosophy_title'] = $request->input('philosophy_title');
+        $settings['philosophy_body_one'] = $request->input('philosophy_body_one');
+        $settings['philosophy_body_two'] = $request->input('philosophy_body_two');
+        $settings['cta_title'] = $request->input('cta_title');
+        $settings['cta_desc'] = $request->input('cta_desc');
+        $settings['cta_button_text'] = $request->input('cta_button_text');
+        $settings['cta_button_link'] = $request->input('cta_button_link');
+
+        $settings['values_label'] = $request->input('values_label');
+        $settings['values_title'] = $request->input('values_title');
+        $settings['values_desc'] = $request->input('values_desc');
+
+        // Process values
+        $settings['values'] = [];
+        if ($request->has('values') && is_array($request->input('values'))) {
+            foreach ($request->input('values') as $valueData) {
+                $settings['values'][] = [
+                    'title' => $valueData['title'],
+                    'desc' => $valueData['desc'],
+                    'icon' => $valueData['icon'] ?? 'shield'
+                ];
+            }
+        }
+
+        $settings['team_label'] = $request->input('team_label');
+        $settings['team_title'] = $request->input('team_title');
+        $settings['team_desc'] = $request->input('team_desc');
+
+        // Handle Image Uploads
+        $uploadFolder = 'uploads/about';
+        $uploadPath = base_path($uploadFolder);
+
+        // Ensure directory exists
+        if (!File::exists($uploadPath)) {
+            File::makeDirectory($uploadPath, 0755, true);
+        }
+
+        if ($request->hasFile('about_img_left')) {
+            $file = $request->file('about_img_left');
+            $fileName = 'about_left_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadPath, $fileName);
+            $settings['about_img_left'] = '/' . $uploadFolder . '/' . $fileName;
+        } elseif ($request->input('remove_about_img_left') === '1') {
+            if (!empty($settings['about_img_left'])) {
+                $oldPath = base_path($settings['about_img_left']);
+                if (File::exists($oldPath)) File::delete($oldPath);
+            }
+            unset($settings['about_img_left']);
+        }
+
+        if ($request->hasFile('about_img_right')) {
+            $file = $request->file('about_img_right');
+            $fileName = 'about_right_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadPath, $fileName);
+            $settings['about_img_right'] = '/' . $uploadFolder . '/' . $fileName;
+        } elseif ($request->input('remove_about_img_right') === '1') {
+            if (!empty($settings['about_img_right'])) {
+                $oldPath = base_path($settings['about_img_right']);
+                if (File::exists($oldPath)) File::delete($oldPath);
+            }
+            unset($settings['about_img_right']);
+        }
+
+        // Process team
+        $oldTeamMembers = $settings['team'] ?? [];
+        $settings['team'] = [];
+
+        if ($request->has('team') && is_array($request->input('team'))) {
+            foreach ($request->input('team') as $index => $memberData) {
+                $memberImg = $memberData['saved_img'] ?? '';
+
+                if ($request->hasFile("team_photos.{$index}")) {
+                    if (!empty($memberImg) && str_starts_with($memberImg, '/' . $uploadFolder)) {
+                        $oldPath = base_path($memberImg);
+                        if (File::exists($oldPath)) File::delete($oldPath);
+                    }
+
+                    $file = $request->file("team_photos.{$index}");
+                    $fileName = 'member_' . time() . '_' . $index . '.' . $file->getClientOriginalExtension();
+                    $file->move($uploadPath, $fileName);
+                    $memberImg = '/' . $uploadFolder . '/' . $fileName;
+                } elseif (($memberData['remove_img'] ?? '0') === '1') {
+                    if (!empty($memberImg) && str_starts_with($memberImg, '/' . $uploadFolder)) {
+                        $oldPath = base_path($memberImg);
+                        if (File::exists($oldPath)) File::delete($oldPath);
+                    }
+                    $memberImg = '';
+                }
+
+                $settings['team'][] = [
+                    'name' => $memberData['name'],
+                    'role' => $memberData['role'],
+                    'desc' => $memberData['desc'],
+                    'img' => $memberImg,
+                    'linkedin' => $memberData['linkedin'] ?? ''
+                ];
+            }
+        }
+
+        // Clean up deleted custom team photos
+        $newImages = array_filter(array_column($settings['team'], 'img'));
+        foreach ($oldTeamMembers as $oldMember) {
+            $oldImg = $oldMember['img'] ?? '';
+            if (!empty($oldImg) && str_starts_with($oldImg, '/' . $uploadFolder) && !in_array($oldImg, $newImages)) {
+                $oldPath = base_path($oldImg);
+                if (File::exists($oldPath)) File::delete($oldPath);
+            }
+        }
+
+        $this->savePageSettings('about', $settings);
+        return redirect()->route('admin.about')->with('success', 'About page settings saved successfully.');
+    }
+
+    public function saveServicesSettings(Request $request)
+    {
+        if (!$this->requireAdmin()) {
+            return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
+        }
+
+        $settings = $request->only([
+            'hero_label', 'hero_title', 'hero_desc', 'stat_one_number', 'stat_one_label',
+            'stat_two_number', 'stat_two_label', 'cta_title', 'cta_desc',
+            'cta_button_text', 'cta_button_link',
+        ]);
+
+        $services = [];
+        if ($request->has('services') && is_array($request->input('services'))) {
+            foreach ($request->input('services') as $serviceData) {
+                if (!empty($serviceData['title']) && !empty($serviceData['description'])) {
+                    $services[] = [
+                        'title' => $serviceData['title'],
+                        'description' => $serviceData['description'],
+                        'icon' => $serviceData['icon'] ?? 'monitor',
+                    ];
+                }
+            }
+        }
+        $settings['services'] = $services;
+
+        $this->savePageSettings('services', $settings);
+        return redirect()->route('admin.services')->with('success', 'Services page settings saved successfully.');
+    }
+
+    public function saveCareersSettings(Request $request)
+    {
+        if (!$this->requireAdmin()) {
+            return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
+        }
+
+        $settings = $request->only([
+            'hero_label', 'hero_title', 'hero_desc', 'stat_one_number', 'stat_one_label',
+            'stat_two_number', 'stat_two_label', 'jobs_label', 'jobs_title', 'jobs_desc',
+            'application_label', 'application_title', 'application_desc',
+        ]);
+
+        $jobs = [];
+        if ($request->has('jobs') && is_array($request->input('jobs'))) {
+            foreach ($request->input('jobs') as $jobData) {
+                if (!empty($jobData['role']) && !empty($jobData['title']) && !empty($jobData['description'])) {
+                    $jobs[] = [
+                        'role' => $jobData['role'],
+                        'title' => $jobData['title'],
+                        'type' => $jobData['type'] ?? 'Full-time',
+                        'location' => $jobData['location'] ?? 'Colombo, Sri Lanka',
+                        'salary' => $jobData['salary'] ?? '',
+                        'description' => $jobData['description'],
+                        'tags' => $jobData['tags'] ?? '',
+                    ];
+                }
+            }
+        }
+        $settings['jobs'] = $jobs;
+
+        $this->savePageSettings('careers', $settings);
+        return redirect()->route('admin.careers')->with('success', 'Careers page settings saved successfully.');
+    }
+
+    public function saveNewsSettings(Request $request)
+    {
+        if (!$this->requireAdmin()) {
+            return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
+        }
+
+        $settings = $this->getPageSettings('news');
+        $settings['hero_label'] = $request->input('hero_label');
+        $settings['hero_title'] = $request->input('hero_title');
+        $settings['hero_desc'] = $request->input('hero_desc');
+
+        $this->savePageSettings('news', $settings);
+        return redirect()->route('admin.news')->with('success', 'News page settings saved successfully.');
+    }
+
+    public function showArticles()
+    {
+        if (!Session::has('admin_logged_in')) {
+            return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
+        }
+        $articles = $this->getArticlesWithIds();
+        return view('admin.news-articles', compact('articles'));
+    }
+
+    public function createArticle()
+    {
+        if (!Session::has('admin_logged_in')) {
+            return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
+        }
+        return view('admin.news-article-form');
+    }
+
+    public function editArticle($id)
+    {
+        if (!Session::has('admin_logged_in')) {
+            return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
+        }
+        $articles = $this->getArticlesWithIds();
+        $article = null;
+        foreach ($articles as $art) {
+            if ($art['id'] === $id) {
+                $article = $art;
+                break;
+            }
+        }
+        if (!$article) {
+            abort(404);
+        }
+        return view('admin.news-article-form', compact('article'));
+    }
+
+    private function getArticlesWithIds()
+    {
+        $settings = $this->getPageSettings('news');
+        $articles = $settings['articles'] ?? [];
+        $modified = false;
+        foreach ($articles as $index => &$article) {
+            if (empty($article['id'])) {
+                $article['id'] = 'art_' . md5($article['title'] ?? $index) . '_' . $index;
+                $modified = true;
+            }
+        }
+        if ($modified) {
+            $settings['articles'] = $articles;
+            $this->savePageSettings('news', $settings);
+        }
+        return $articles;
+    }
+
+    public function saveArticle(Request $request)
+    {
+        if (!Session::has('admin_logged_in')) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
+        }
+
+        $request->validate([
+            'id' => 'nullable|string',
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'author' => 'required|string|max:255',
+            'date' => 'required|string|max:255',
+            'read_time' => 'required|string|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096',
+            'image_url' => 'nullable|string',
+            'remove_image' => 'nullable|string',
+            'full_details' => 'nullable|string',
+        ]);
+
+        $settings = $this->getPageSettings('news');
+        $articles = $this->getArticlesWithIds();
+
+        $id = $request->input('id');
+        $isEdit = !empty($id);
+        if (!$isEdit) {
+            $id = 'art_' . uniqid() . '_' . time();
+        }
+
+        // Handle Image Upload or Removal
+        $defaultImg = 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&h=400&fit=crop';
+        $imageUrl = $request->input('image_url') ?: $defaultImg;
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $uploadFolder = 'uploads/news';
+            $uploadPath = base_path($uploadFolder);
+
+            if (!File::exists($uploadPath)) {
+                File::makeDirectory($uploadPath, 0755, true);
+            }
+
+            $fileName = 'news_' . uniqid() . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadPath, $fileName);
+            $imageUrl = '/' . $uploadFolder . '/' . $fileName;
+        } elseif ($request->input('remove_image') === '1') {
+            $imageUrl = $defaultImg;
+        }
+
+        $newArticle = [
+            'id' => $id,
+            'title' => $request->input('title'),
+            'description' => $request->input('description'),
+            'author' => $request->input('author'),
+            'date' => $request->input('date'),
+            'read_time' => $request->input('read_time'),
+            'image_url' => $imageUrl,
+            'full_details' => $request->input('full_details') ?: '',
+        ];
+
+        if ($isEdit) {
+            foreach ($articles as $key => $art) {
+                if ($art['id'] === $id) {
+                    $articles[$key] = $newArticle;
+                    break;
+                }
+            }
+        } else {
+            $articles[] = $newArticle;
+        }
+
+        $settings['articles'] = $articles;
+        $this->savePageSettings('news', $settings);
+
+        return response()->json([
+            'success' => true,
+            'message' => $isEdit ? 'Article updated successfully!' : 'Article created successfully!'
+        ]);
+    }
+
+    public function deleteArticle($id)
+    {
+        if (!Session::has('admin_logged_in')) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
+        }
+
+        $settings = $this->getPageSettings('news');
+        $articles = $this->getArticlesWithIds();
+        $updatedArticles = [];
+
+        foreach ($articles as $art) {
+            if ($art['id'] !== $id) {
+                $updatedArticles[] = $art;
+            } else {
+                $img = $art['image_url'] ?? '';
+                if (!empty($img) && str_starts_with($img, '/uploads/news')) {
+                    $filePath = base_path($img);
+                    if (File::exists($filePath)) File::delete($filePath);
+                }
+            }
+        }
+
+        $settings['articles'] = $updatedArticles;
+        $this->savePageSettings('news', $settings);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Article deleted successfully!'
+        ]);
+    }
+
+    public function showSingleArticle($id)
+    {
+        $articles = $this->getArticlesWithIds();
+        $article = null;
+        foreach ($articles as $art) {
+            if ($art['id'] === $id) {
+                $article = $art;
+                break;
+            }
+        }
+        if (!$article) {
+            abort(404);
+        }
+        return view('news-single', compact('article'));
+    }
+
+    public function saveContactSettings(Request $request)
+    {
+        if (!$this->requireAdmin()) {
+            return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
+        }
+
+        $settings = $request->only([
+            'hero_label', 'hero_title', 'hero_desc', 'stat_one_number', 'stat_one_label',
+            'stat_two_number', 'stat_two_label', 'info_title', 'info_desc', 'address',
+            'email', 'phone', 'weekday_hours', 'weekend_hours', 'map_url',
+            'form_title', 'form_desc',
+        ]);
+        $this->savePageSettings('contact', $settings);
+        return redirect()->route('admin.contact')->with('success', 'Contact page settings saved successfully.');
+    }
+
+    public function showHeaderFooterSettings()
+    {
+        if (!Session::has('admin_logged_in')) {
+            return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
+        }
+
+        $headerPath = storage_path('app/header_settings.json');
+        $footerPath = storage_path('app/footer_settings.json');
+
+        $headerSettings = file_exists($headerPath) ? json_decode(file_get_contents($headerPath), true) : [];
+        $footerSettings = file_exists($footerPath) ? json_decode(file_get_contents($footerPath), true) : [];
+
+        // Defaults
+        $headerSettings = array_merge([
+            'logo_url' => '/logo/logo.png',
+            'nav_home' => 'Home',
+            'nav_case_studies' => 'Case Studies',
+            'nav_about' => 'About',
+            'nav_services' => 'Services',
+            'nav_careers' => 'Careers',
+            'nav_news' => 'News',
+            'nav_contact' => 'Contact Us',
+            'facebook_url' => '#',
+            'linkedin_url' => '#',
+        ], $headerSettings);
+
+        $footerSettings = array_merge([
+            'logo_url' => '/logo/logo.png',
+            'about_text' => "We're a team of consultants, engineers, and designers who help businesses make better decisions with technology. No buzzwords. No fluff. Just practical expertise from people who've been in the trenches.",
+            'company_heading' => 'Company',
+            'services_heading' => 'Services',
+            'connect_heading' => 'Connect',
+            'email' => 'info@7needle.com',
+            'phone' => '+94 77 306 7773',
+            'facebook_url' => '#',
+            'linkedin_url' => '#',
+        ], $footerSettings);
+
+        return view('admin.header-footer', compact('headerSettings', 'footerSettings'));
+    }
+
+    public function saveHeaderFooterSettings(Request $request)
+    {
+        if (!$this->requireAdmin()) {
+            return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
+        }
+
+        $headerPath = storage_path('app/header_settings.json');
+        $footerPath = storage_path('app/footer_settings.json');
+
+        $headerSettings = file_exists($headerPath) ? json_decode(file_get_contents($headerPath), true) : [];
+        $footerSettings = file_exists($footerPath) ? json_decode(file_get_contents($footerPath), true) : [];
+
+        // Handle uploads
+        $uploadFolder = 'uploads';
+        $uploadPath = base_path($uploadFolder);
+
+        // Ensure directory exists
+        if (!File::exists($uploadPath)) {
+            File::makeDirectory($uploadPath, 0755, true);
+        }
+
+        // Header logo
+        if ($request->hasFile('header_logo')) {
+            $file = $request->file('header_logo');
+            $fileName = 'header_logo_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadPath, $fileName);
+            $headerSettings['logo_url'] = '/' . $uploadFolder . '/' . $fileName;
+        }
+
+        // Footer logo
+        if ($request->hasFile('footer_logo')) {
+            $file = $request->file('footer_logo');
+            $fileName = 'footer_logo_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move($uploadPath, $fileName);
+            $footerSettings['logo_url'] = '/' . $uploadFolder . '/' . $fileName;
+        }
+
+        // Save header navigation links text changes and social links
+        $headerSettings['nav_home'] = $request->input('nav_home', 'Home');
+        $headerSettings['nav_case_studies'] = $request->input('nav_case_studies', 'Case Studies');
+        $headerSettings['nav_about'] = $request->input('nav_about', 'About');
+        $headerSettings['nav_services'] = $request->input('nav_services', 'Services');
+        $headerSettings['nav_careers'] = $request->input('nav_careers', 'Careers');
+        $headerSettings['nav_news'] = $request->input('nav_news', 'News');
+        $headerSettings['nav_contact'] = $request->input('nav_contact', 'Contact Us');
+        $headerSettings['facebook_url'] = $request->input('header_facebook_url', '#');
+        $headerSettings['linkedin_url'] = $request->input('header_linkedin_url', '#');
+
+        // Save footer description and social links
+        $footerSettings['about_text'] = $request->input('footer_about_text');
+        $footerSettings['company_heading'] = $request->input('footer_company_heading', 'Company');
+        $footerSettings['services_heading'] = $request->input('footer_services_heading', 'Services');
+        $footerSettings['connect_heading'] = $request->input('footer_connect_heading', 'Connect');
+        $footerSettings['email'] = $request->input('footer_email', 'info@7needle.com');
+        $footerSettings['phone'] = $request->input('footer_phone', '+94 77 306 7773');
+        $footerSettings['facebook_url'] = $request->input('footer_facebook_url', '#');
+        $footerSettings['linkedin_url'] = $request->input('footer_linkedin_url', '#');
+
+        File::put($headerPath, json_encode($headerSettings, JSON_PRETTY_PRINT));
+        File::put($footerPath, json_encode($footerSettings, JSON_PRETTY_PRINT));
+
+        return redirect()->route('admin.header-footer')->with('success', 'Header and Footer settings saved successfully.');
     }
 }

@@ -14,32 +14,49 @@
     @vite(['resources/css/app.css'])
 </head>
 <body>
+@php($pageSettings = $pageSettings ?? [])
 
 <!-- ===== NAVBAR ===== -->
 <nav class="navbar" id="navbar">
+    <div class="scroll-progress-container">
+        <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+    </div>
     <div class="navbar-inner">
         <a href="/" class="logo">
-            <img src="{{ asset('logo/logo.png') }}" alt="7Needle Logo">
+            <img src="{{ $headerSettings['logo_url'] ?? asset('logo/logo.png') }}" alt="7Needle Logo">
         </a>
         <ul class="nav-links">
-            <li><a href="/">Home</a></li>
-            <li><a href="/case-studies">Case Studies</a></li>
-            <li><a href="/about">About</a></li>
-            <li><a href="/services">Services</a></li>
-            <li><a href="/careers">Careers</a></li>
-            <li><a href="/blog">Blog</a></li>
-            <li><a href="/contact" class="active">Contact Us</a></li>
+            <li><a href="/" class="{{ Request::is('/') ? 'active' : '' }}">{{ $headerSettings['nav_home'] ?? 'Home' }}</a></li>
+            <li><a href="/case-studies" class="{{ Request::is('case-studies*') ? 'active' : '' }}">{{ $headerSettings['nav_case_studies'] ?? 'Case Studies' }}</a></li>
+            <li><a href="/about" class="{{ Request::is('about*') ? 'active' : '' }}">{{ $headerSettings['nav_about'] ?? 'About' }}</a></li>
+            <li><a href="/services" class="{{ Request::is('services*') ? 'active' : '' }}">{{ $headerSettings['nav_services'] ?? 'Services' }}</a></li>
+            <li><a href="/careers" class="{{ Request::is('careers*') ? 'active' : '' }}">{{ $headerSettings['nav_careers'] ?? 'Careers' }}</a></li>
+            <li><a href="/news" class="{{ Request::is('news*') ? 'active' : '' }}">{{ $headerSettings['nav_news'] ?? 'News' }}</a></li>
+            <li><a href="/contact" class="{{ Request::is('contact*') ? 'active' : '' }}">{{ $headerSettings['nav_contact'] ?? 'Contact Us' }}</a></li>
+            <li class="mobile-socials-wrapper">
+                <div class="mobile-socials">
+                    <a href="{{ $headerSettings['facebook_url'] ?? '#' }}" target="_blank" aria-label="Facebook"><svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path></svg></a>
+                    <a href="{{ $headerSettings['linkedin_url'] ?? '#' }}" target="_blank" aria-label="LinkedIn"><svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg></a>
+                </div>
+            </li>
         </ul>
         <div class="nav-actions">
             <div class="social-links">
-                <a href="#" aria-label="Facebook"><svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path></svg></a>
-                <a href="#" aria-label="Instagram"><svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"></path></svg></a>
-                <a href="#" aria-label="LinkedIn"><svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg></a>
-                <a href="#" aria-label="X (Twitter)"><svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></a>
+                <a href="{{ $headerSettings['facebook_url'] ?? '#' }}" target="_blank" aria-label="Facebook"><svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path></svg></a>
+                <a href="{{ $headerSettings['linkedin_url'] ?? '#' }}" target="_blank" aria-label="LinkedIn"><svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg></a>
             </div>
         </div>
+        <!-- Hamburger Menu Toggle Button -->
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation">
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+        </button>
     </div>
 </nav>
+
+<!-- Mobile Navigation Overlay -->
+<div class="nav-overlay" id="navOverlay"></div>
 
 <div class="nav-spacer"></div>
 
@@ -51,16 +68,16 @@
             <span class="separator">&rarr;</span>
             <span class="current">Contact Us</span>
         </div>
-        <span class="section-label reveal-on-scroll" style="background: linear-gradient(135deg, #0cb7a0, #00d4ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 700; letter-spacing: 2.5px;">GET IN TOUCH</span>
-        <h1 class="cs-hero-title reveal-on-scroll">Let's Build Something Great Together</h1>
-        <p class="cs-hero-desc reveal-on-scroll">Have a project inquiry, a technical challenge, or looking for strategic tech guidance? Drop us a line and let's coordinate.</p>
+        <span class="section-label reveal-on-scroll" style="background: linear-gradient(135deg, #0cb7a0, #00d4ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 700; letter-spacing: 2.5px;">{{ $pageSettings['hero_label'] ?? 'GET IN TOUCH' }}</span>
+        <h1 class="cs-hero-title reveal-on-scroll">{{ $pageSettings['hero_title'] ?? "Let's Build Something Great Together" }}</h1>
+        <p class="cs-hero-desc reveal-on-scroll">{{ $pageSettings['hero_desc'] ?? "Have a project inquiry, a technical challenge, or looking for strategic tech guidance? Drop us a line and let's coordinate." }}</p>
         
         <div class="cs-hero-stats reveal-on-scroll">
             <div class="cs-stat-pill">
-                <span class="number">24h</span> Average Response Time
+                <span class="number">{{ $pageSettings['stat_one_number'] ?? '24h' }}</span> {{ $pageSettings['stat_one_label'] ?? 'Average Response Time' }}
             </div>
             <div class="cs-stat-pill">
-                <span class="number">100%</span> Technical Integrity
+                <span class="number">{{ $pageSettings['stat_two_number'] ?? '100%' }}</span> {{ $pageSettings['stat_two_label'] ?? 'Technical Integrity' }}
             </div>
         </div>
     </div>
@@ -74,8 +91,8 @@
             <!-- LEFT COLUMN: OFFICE INFO & MAP -->
             <div class="contact-info-col reveal-left">
                 <div class="contact-card-subtle">
-                    <h3>Headquarters</h3>
-                    <p style="color: var(--text-gray); margin-bottom: 24px; font-size: 14px;">Visit our offices or connect with us directly via phone or email.</p>
+                    <h3>{{ $pageSettings['info_title'] ?? 'Headquarters' }}</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 24px; font-size: 14px;">{{ $pageSettings['info_desc'] ?? 'Visit our offices or connect with us directly via phone or email.' }}</p>
                     
                     <div class="contact-item-row">
                         <div class="icon-box">
@@ -83,7 +100,7 @@
                         </div>
                         <div>
                             <h5>Office Address</h5>
-                            <p>93, Kinsey Rd, Colombo 08, Sri Lanka</p>
+                            <p>{{ $pageSettings['address'] ?? '93, Kinsey Rd, Colombo 08, Sri Lanka' }}</p>
                         </div>
                     </div>
                     
@@ -93,7 +110,7 @@
                         </div>
                         <div>
                             <h5>Email Address</h5>
-                            <p><a href="mailto:info@7needle.com" style="color: var(--primary-blue); font-weight: 500;">info@7needle.com</a></p>
+                            <p><a href="mailto:{{ $pageSettings['email'] ?? 'info@7needle.com' }}" style="color: var(--primary-blue); font-weight: 500;">{{ $pageSettings['email'] ?? 'info@7needle.com' }}</a></p>
                         </div>
                     </div>
 
@@ -103,7 +120,7 @@
                         </div>
                         <div>
                             <h5>Direct Call</h5>
-                            <p>+94 77 306 7773</p>
+                            <p>{{ $pageSettings['phone'] ?? '+94 77 306 7773' }}</p>
                         </div>
                     </div>
                 </div>
@@ -112,25 +129,25 @@
                     <h3>Office Hours</h3>
                     <div class="hours-row">
                         <span>Monday - Friday</span>
-                        <span class="hours-badge">9:00 AM - 5:00 PM</span>
+                        <span class="hours-badge">{{ $pageSettings['weekday_hours'] ?? '9:00 AM - 5:00 PM' }}</span>
                     </div>
                     <div class="hours-row">
                         <span>Saturday, Sunday & Holidays</span>
-                        <span style="color: var(--text-gray); font-size: 13px; font-weight: 500;">Closed</span>
+                        <span style="color: var(--text-gray); font-size: 13px; font-weight: 500;">{{ $pageSettings['weekend_hours'] ?? 'Closed' }}</span>
                     </div>
                 </div>
 
                 <!-- STYLIZED Google Map Placeholder -->
                 <div class="contact-map-container reveal-scale" style="margin-top: 30px;">
-                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.796328362677!2d79.8747704!3d6.9147565!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae2593a55e07d3b%3A0xbc50b07725ecdfab!2s7+Needle+(Pvt)+Ltd!5e0!3m2!1sen!2slk!4v1710000000000!5m2!1sen!2slk" width="100%" height="240" style="border:0; filter: grayscale(1) invert(0.9) contrast(1.1);" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="7Needle Headquarters"></iframe>
+                    <iframe src="{{ $pageSettings['map_url'] ?? 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.796328362677!2d79.8747704!3d6.9147565!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae2593a55e07d3b%3A0xbc50b07725ecdfab!2s7+Needle+(Pvt)+Ltd!5e0!3m2!1sen!2slk!4v1710000000000!5m2!1sen!2slk' }}" width="100%" height="240" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="7Needle Headquarters"></iframe>
                 </div>
             </div>
 
             <!-- RIGHT COLUMN: CONTACT FORM -->
             <div class="contact-form-col reveal-right">
                 <div class="contact-form-card">
-                    <h3>Project Inquiry Form</h3>
-                    <p style="color: var(--text-gray); margin-bottom: 30px; font-size: 14px;">Fill out this form and a consultant will review your query and provide a project overview.</p>
+                    <h3>{{ $pageSettings['form_title'] ?? 'Project Inquiry Form' }}</h3>
+                    <p style="color: var(--text-gray); margin-bottom: 30px; font-size: 14px;">{{ $pageSettings['form_desc'] ?? 'Fill out this form and a consultant will review your query and provide a project overview.' }}</p>
                     
                     <form id="contactPageForm" onsubmit="event.preventDefault(); handleFormSubmit();">
                         <div class="form-row-double">
@@ -144,33 +161,9 @@
                             </div>
                         </div>
 
-                        <div class="form-row-double">
-                            <div class="form-group">
-                                <label for="contact_company">Company Name</label>
-                                <input type="text" id="contact_company" placeholder="Acme Corp">
-                            </div>
-                            <div class="form-group">
-                                <label for="contact_service">Service Interest *</label>
-                                <select id="contact_service" required>
-                                    <option value="" disabled selected>Select a Service</option>
-                                    <option value="Enterprise Custom Software">Enterprise Custom Software</option>
-                                    <option value="AI & Machine Learning Consulting">AI & Machine Learning Consulting</option>
-                                    <option value="Cloud Architecture & Migration">Cloud Architecture & Migration</option>
-                                    <option value="Digital Strategy & Solutions Audit">Digital Strategy & Solutions Audit</option>
-                                    <option value="UI/UX Design & Branding">UI/UX Design & Branding</option>
-                                </select>
-                            </div>
-                        </div>
-
                         <div class="form-group">
-                            <label for="contact_budget">Estimated Budget Range *</label>
-                            <select id="contact_budget" required>
-                                <option value="" disabled selected>Select Budget Range</option>
-                                <option value="Under $10,000">Under $10,000</option>
-                                <option value="$10,000 - $25,000">$10,000 - $25,000</option>
-                                <option value="$25,000 - $50,000">$25,000 - $50,000</option>
-                                <option value="$50,000+">$50,000+</option>
-                            </select>
+                            <label for="contact_company">Company Name</label>
+                            <input type="text" id="contact_company" placeholder="Acme Corp">
                         </div>
 
                         <div class="form-group">
@@ -190,17 +183,7 @@
     </div>
 </section>
 
-<!-- ===== SUCCESS OVERLAY MODAL ===== -->
-<div id="contactSuccessModal" class="contact-modal-overlay">
-    <div class="contact-modal-card">
-        <div class="success-icon-wrapper">
-            <svg width="40" height="40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-        </div>
-        <h2>Inquiry Submitted!</h2>
-        <p>Thank you for reaching out to 7Needle. We have received your project details and scheduled them for review. One of our technical directors will get in touch with you within 24 hours.</p>
-        <button onclick="closeSuccessModal()" class="btn-primary">Return to Homepage</button>
-    </div>
-</div>
+
 
 <!-- ===== FOOTER ===== -->
 <footer class="site-footer">
@@ -209,49 +192,43 @@
     <div class="footer-inner">
         <div class="footer-brand reveal-on-scroll">
             <a href="/" class="logo">
-                <img src="{{ asset('logo/logo.png') }}" alt="7Needle Logo" style="height: 32px; width: auto; object-fit: contain; filter: brightness(0) invert(1);">
+                <img src="{{ $footerSettings['logo_url'] ?? asset('logo/logo.png') }}" alt="7Needle Logo" style="height: 32px; width: auto; object-fit: contain; filter: brightness(0) invert(1);">
             </a>
-            <p>We're a team of <span class="gradient-text-subtle">consultants, engineers, and designers</span> who help businesses make <span class="gradient-text-alt">better decisions</span> with technology. No buzzwords. No fluff. Just practical expertise from people who've been in the trenches.</p>
+            <p>{!! $footerSettings['about_text'] ?? "We're a team of <span class=\"gradient-text-subtle\">consultants, engineers, and designers</span> who help businesses make <span class=\"gradient-text-alt\">better decisions</span> with technology. No buzzwords. No fluff. Just practical expertise from people who've been in the trenches." !!}</p>
         </div>
         <div class="footer-col reveal-on-scroll">
-            <h5>Company</h5>
+            <h5>{{ $footerSettings['company_heading'] ?? 'Company' }}</h5>
             <a href="/">Home</a>
             <a href="/case-studies">Case Studies</a>
             <a href="/about">About Us</a>
             <a href="/services">Services</a>
             <a href="/careers">Careers</a>
-            <a href="/blog">Blog</a>
+            <a href="/news">News</a>
             <a href="/contact">Contact Us</a>
         </div>
         <div class="footer-col reveal-on-scroll">
-            <h5>Services</h5>
-            <a href="/services">Enterprise Software</a>
-            <a href="/services">AI Consulting</a>
-            <a href="/services">Cloud Architecture</a>
-            <a href="/services">Digital Strategy</a>
-            <a href="/services">UI/UX Design</a>
+            <h5>{{ $footerSettings['services_heading'] ?? 'Services' }}</h5>
+            @foreach($footerServices as $service)
+                <a href="/services">{{ $service['title'] ?? '' }}</a>
+            @endforeach
         </div>
         <div class="footer-col reveal-on-scroll">
-            <h5>Connect</h5>
-            <a href="mailto:info@7needle.com">
+            <h5>{{ $footerSettings['connect_heading'] ?? 'Connect' }}</h5>
+            <a href="mailto:{{ $footerSettings['email'] ?? 'info@7needle.com' }}">
                 <svg class="footer-link-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                <span>info@7needle.com</span>
+                <span>{{ $footerSettings['email'] ?? 'info@7needle.com' }}</span>
             </a>
-            <a href="tel:+94773067773">
+            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $footerSettings['phone'] ?? '+94773067773') }}">
                 <svg class="footer-link-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-                <span>+94 77 306 7773</span>
+                <span>{{ $footerSettings['phone'] ?? '+94 77 306 7773' }}</span>
             </a>
-            <a href="#">
+            <a href="{{ $footerSettings['facebook_url'] ?? '#' }}">
+                <svg class="footer-link-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path></svg>
+                <span>Facebook</span>
+            </a>
+            <a href="{{ $footerSettings['linkedin_url'] ?? '#' }}">
                 <svg class="footer-link-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path></svg>
                 <span>LinkedIn</span>
-            </a>
-            <a href="#">
-                <svg class="footer-link-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
-                <span>Twitter / X</span>
-            </a>
-            <a href="#">
-                <svg class="footer-link-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"></path></svg>
-                <span>Instagram</span>
             </a>
         </div>
     </div>
@@ -311,13 +288,52 @@
         });
     }
 
+    // ===== TOAST NOTIFICATION =====
+    function showToast(message, type = 'success') {
+        let container = document.getElementById('toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toast-container';
+            document.body.appendChild(container);
+        }
+        
+        const toast = document.createElement('div');
+        toast.className = `toast-card ${type}`;
+        
+        let icon = '';
+        if (type === 'success') {
+            icon = `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>`;
+        } else if (type === 'error') {
+            icon = `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>`;
+        } else {
+            icon = `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 111.063.852l-.708 2.836a.75.75 0 001.063.852l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+        }
+        
+        toast.innerHTML = `
+            <div class="toast-icon">${icon}</div>
+            <div class="toast-message">${message}</div>
+            <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+        `;
+        
+        container.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.classList.add('visible');
+        }, 10);
+        
+        setTimeout(() => {
+            toast.classList.remove('visible');
+            setTimeout(() => {
+                toast.remove();
+            }, 300);
+        }, 4000);
+    }
+
     // ===== FORM SUBMISSION =====
     window.handleFormSubmit = function() {
         const name = document.getElementById('contact_name').value;
         const email = document.getElementById('contact_email').value;
         const company = document.getElementById('contact_company').value;
-        const service = document.getElementById('contact_service').value;
-        const budget = document.getElementById('contact_budget').value;
         const message = document.getElementById('contact_message').value;
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
@@ -331,38 +347,69 @@
                 name: name,
                 email: email,
                 company: company,
-                service: service,
-                budget: budget,
                 message: message
             })
         })
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                const successModal = document.getElementById('contactSuccessModal');
-                if (successModal) {
-                    successModal.classList.add('active');
-                    document.body.style.overflow = 'hidden'; // Lock scrolling
-                }
+                const toEmail = encodeURIComponent("{{ $pageSettings['email'] ?? 'info@7needle.com' }}");
+                const mailSubject = encodeURIComponent(`Project Inquiry from ${name}`);
+                const mailBody = encodeURIComponent(`Project Inquiry Details:\n----------------------------------------\nFull Name: ${name}\nEmail Address: ${email}\nCompany Name: ${company || 'N/A'}\n\nMessage / Scope Description:\n${message}`);
+                
+                const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${toEmail}&su=${mailSubject}&body=${mailBody}`;
+                window.open(gmailUrl, '_blank');
+
+                showToast('Inquiry recorded successfully. Gmail tab has been opened.');
+                document.getElementById('contactPageForm').reset();
             } else {
-                alert('Error: ' + data.message);
+                showToast('Error: ' + data.message, 'error');
             }
         })
         .catch(error => {
             console.error('Error submitting inquiry:', error);
-            alert('An error occurred. Please try again later.');
+            showToast('An error occurred. Please try again later.', 'error');
         });
     };
 
-    window.closeSuccessModal = function() {
-        const successModal = document.getElementById('contactSuccessModal');
-        if (successModal) {
-            successModal.classList.remove('active');
-            document.body.style.overflow = ''; // Unlock scrolling
-            document.getElementById('contactPageForm').reset();
-            window.location.href = '/';
+    // ===== MOBILE NAVBAR DRAWER TOGGLE =====
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const navLinks = document.querySelector('.nav-links');
+    const navOverlay = document.getElementById('navOverlay');
+
+    if (mobileMenuToggle && navLinks && navOverlay) {
+        function toggleMenu() {
+            mobileMenuToggle.classList.toggle('active');
+            navLinks.classList.toggle('active');
+            navOverlay.classList.toggle('active');
+            document.body.classList.toggle('no-scroll');
         }
-    };
+
+        function closeMenu() {
+            mobileMenuToggle.classList.remove('active');
+            navLinks.classList.remove('active');
+            navOverlay.classList.remove('active');
+            document.body.classList.remove('no-scroll');
+        }
+
+        mobileMenuToggle.addEventListener('click', toggleMenu);
+        navOverlay.addEventListener('click', closeMenu);
+
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', closeMenu);
+        });
+    }
+
+    // Scroll Progress bar logic
+    window.addEventListener('scroll', () => {
+        const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+        const bar = document.getElementById('scrollProgressBar');
+        if (bar) {
+            bar.style.width = scrolled + '%';
+        }
+    });
 
 })();
 </script>

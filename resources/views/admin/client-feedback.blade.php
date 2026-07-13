@@ -2,10 +2,110 @@
 
 @section('title', 'Client Feedback Settings')
 
+@section('styles')
+<style>
+    .feedback-visibility-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .feedback-visibility-row h3 {
+        margin: 0;
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .feedback-visibility-row p {
+        margin: 6px 0 0;
+        color: var(--text-light-gray);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .admin-toggle-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .admin-toggle-switch input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .admin-toggle-slider {
+        position: relative;
+        width: 52px;
+        height: 28px;
+        border-radius: 999px;
+        background: rgba(239, 68, 68, 0.16);
+        border: 1px solid rgba(239, 68, 68, 0.35);
+        transition: all 0.2s ease;
+    }
+
+    .admin-toggle-slider::after {
+        content: "";
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        transition: transform 0.2s ease;
+    }
+
+    .admin-toggle-switch input:checked + .admin-toggle-slider {
+        background: rgba(12, 183, 160, 0.22);
+        border-color: rgba(12, 183, 160, 0.55);
+        box-shadow: 0 0 18px rgba(12, 183, 160, 0.16);
+    }
+
+    .admin-toggle-switch input:checked + .admin-toggle-slider::after {
+        transform: translateX(24px);
+    }
+
+    .admin-toggle-status {
+        min-width: 24px;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+        .feedback-visibility-row {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+@endsection
+
 @section('content')
     <div class="dashboard-header">
         <h1>Client Feedback Settings</h1>
         <p>Customize the feedback cards displayed on the public case studies page</p>
+    </div>
+
+    <div class="admin-card-section">
+        <div class="feedback-visibility-row">
+            <div>
+                <h3>Client Feedback Section</h3>
+                <p>Show or hide the full client feedback section on the public case studies page.</p>
+            </div>
+            <label class="admin-toggle-switch" for="show_testimonials_toggle">
+                <input type="checkbox" id="show_testimonials_toggle" onchange="saveFeedbackVisibility(this)" {{ $showTestimonials ? 'checked' : '' }}>
+                <span class="admin-toggle-slider"></span>
+                <span class="admin-toggle-status" id="feedback_visibility_status">{{ $showTestimonials ? 'On' : 'Off' }}</span>
+            </label>
+        </div>
     </div>
 
     <div class="admin-card-section">
@@ -32,7 +132,7 @@
                         @foreach($testimonials as $feedback)
                             <tr>
                                 <td>
-                                    <img src="{{ $feedback['avatar_url'] ?? '' }}" alt="{{ $feedback['name'] ?? 'Client' }}" style="width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-light);">
+                                    <img src="{{ asset($feedback['avatar_url'] ?: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face') }}" alt="{{ $feedback['name'] ?? 'Client' }}" style="width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-light);">
                                 </td>
                                 <td>
                                     <div style="font-weight: 700; color: #ffffff;">{{ $feedback['name'] }}</div>
@@ -142,6 +242,46 @@
 <script>
     const feedbackItems = @json($testimonials);
     const defaultAvatar = 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face';
+
+    function saveFeedbackVisibility(toggle) {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        const statusLabel = document.getElementById('feedback_visibility_status');
+        const originalValue = !toggle.checked;
+
+        toggle.disabled = true;
+        statusLabel.textContent = toggle.checked ? 'On' : 'Off';
+
+        fetch('/api/admin/case-studies/feedback/settings', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify({
+                show_testimonials: toggle.checked
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast(data.message, 'success');
+            } else {
+                toggle.checked = originalValue;
+                statusLabel.textContent = originalValue ? 'On' : 'Off';
+                showToast('Error: ' + data.message, 'error');
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            toggle.checked = originalValue;
+            statusLabel.textContent = originalValue ? 'On' : 'Off';
+            showToast('Failed to update client feedback visibility.', 'error');
+        })
+        .finally(() => {
+            toggle.disabled = false;
+        });
+    }
 
     function openAddFeedbackModal() {
         document.getElementById('feedbackModalTitle').textContent = 'Add Feedback';
