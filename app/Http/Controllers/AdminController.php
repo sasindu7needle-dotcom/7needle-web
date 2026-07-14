@@ -913,7 +913,8 @@ class AdminController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096',
             'image_url' => 'nullable|string',
             'remove_image' => 'nullable|string',
-            'link' => 'nullable|string'
+            'link' => 'nullable|string',
+            'show_link' => 'nullable|string'
         ]);
 
         $data = $this->getCaseStudiesData();
@@ -933,6 +934,7 @@ class AdminController extends Controller
         $metric = $request->input('metric') ?: '';
         $categorySlug = $request->input('category_slug');
         $link = $request->input('link') ?: '';
+        $showLink = $request->has('show_link') && $request->input('show_link') === '1';
 
         // Parse tags
         $tagsString = $request->input('tags');
@@ -978,7 +980,8 @@ class AdminController extends Controller
             'image_url' => $imageUrl,
             'metric' => $metric,
             'tags' => array_values($tags),
-            'link' => $link
+            'link' => $link,
+            'show_link' => $showLink
         ];
 
         $found = false;

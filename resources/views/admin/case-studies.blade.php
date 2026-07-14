@@ -45,7 +45,18 @@
                                     {{ $cs['title'] }}
                                 </h4>
                                 <div class="cs-item-meta">
-                                    <span>Live Link: <code style="font-size: 11px;">{{ !empty($cs['link']) ? $cs['link'] : 'None' }}</code></span>
+                                    <span>Live Link: 
+                                        @if(!empty($cs['link']))
+                                            <code style="font-size: 11px;">{{ $cs['link'] }}</code>
+                                            @if(!isset($cs['show_link']) || $cs['show_link'])
+                                                <span style="font-size: 10px; color: #0cb7a0; font-weight: 700; margin-left: 6px; padding: 2px 6px; border-radius: 4px; background: rgba(12, 183, 160, 0.12); border: 1px solid rgba(12, 183, 160, 0.28);">Visible</span>
+                                            @else
+                                                <span style="font-size: 10px; color: #ef4444; font-weight: 700; margin-left: 6px; padding: 2px 6px; border-radius: 4px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.28);">Hidden</span>
+                                            @endif
+                                        @else
+                                            <code style="font-size: 11px;">None</code>
+                                        @endif
+                                    </span>
                                 </div>
                                 <div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px;">
                                     @if(!empty($cs['tags']))

@@ -118,7 +118,7 @@
                             @endif
                         </div>
                     </div>
-                    @if(!empty($caseStudy['link']))
+                    @if(!empty($caseStudy['link']) && (!array_key_exists('show_link', $caseStudy) || $caseStudy['show_link']))
                         <div class="cs-meta-item">
                             <span class="meta-label">Project URL</span>
                             <a href="{{ $caseStudy['link'] }}" target="_blank" class="meta-val project-link" style="color: var(--primary-blue); text-decoration: underline;">

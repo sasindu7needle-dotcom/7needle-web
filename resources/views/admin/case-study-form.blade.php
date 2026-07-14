@@ -4,6 +4,68 @@
 
 @push('head')
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+    <style>
+        .admin-toggle-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .admin-toggle-switch input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            margin: 0;
+            padding: 0;
+            border: none;
+            appearance: none;
+            pointer-events: none;
+        }
+
+        .admin-toggle-slider {
+            display: inline-block;
+            position: relative;
+            width: 44px;
+            height: 24px;
+            border-radius: 999px;
+            background: #2d3748;
+            border: 1px solid #4a5568;
+            transition: all 0.2s ease;
+        }
+
+        .admin-toggle-slider::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease;
+        }
+
+        .admin-toggle-switch input:checked + .admin-toggle-slider {
+            background: var(--primary-blue);
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 12px rgba(12, 183, 160, 0.3);
+        }
+
+        .admin-toggle-switch input:checked + .admin-toggle-slider::after {
+            transform: translateX(20px);
+        }
+
+        .admin-toggle-status {
+            min-width: 24px;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+        }
+    </style>
 @endpush
 
 @section('content')
@@ -69,8 +131,15 @@
                     <input type="text" name="tags" id="cs_tags" class="form-control" placeholder="e.g. Laravel, React, TailwindCSS, AWS" value="{{ isset($caseStudy['tags']) ? implode(', ', $caseStudy['tags']) : '' }}" required>
                 </div>
                 <div class="form-group">
-                    <label for="cs_link">Visit Live Website URL</label>
-                    <input type="text" name="link" id="cs_link" class="form-control" placeholder="e.g. https://example.com" value="{{ $caseStudy['link'] ?? '' }}">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label for="cs_link" style="margin-bottom: 0;">Visit Live Website URL</label>
+                        <label class="admin-toggle-switch" for="show_link_toggle">
+                            <input type="checkbox" name="show_link" id="show_link_toggle" value="1" {{ !isset($caseStudy) || !array_key_exists('show_link', $caseStudy) || $caseStudy['show_link'] ? 'checked' : '' }} onchange="toggleLinkInput(this)">
+                            <span class="admin-toggle-slider"></span>
+                            <span class="admin-toggle-status" id="link_toggle_status">{{ !isset($caseStudy) || !array_key_exists('show_link', $caseStudy) || $caseStudy['show_link'] ? 'On' : 'Off' }}</span>
+                        </label>
+                    </div>
+                    <input type="text" name="link" id="cs_link" class="form-control" placeholder="e.g. https://example.com" value="{{ $caseStudy['link'] ?? '' }}" style="transition: opacity 0.2s ease;">
                 </div>
             </div>
 
@@ -126,6 +195,22 @@
         quill.clipboard.dangerouslyPasteHTML(existingContent);
     }
 
+    function toggleLinkInput(toggle) {
+        const linkInput = document.getElementById('cs_link');
+        const statusSpan = document.getElementById('link_toggle_status');
+        if (toggle.checked) {
+            linkInput.disabled = false;
+            statusSpan.textContent = 'On';
+            linkInput.style.opacity = '1';
+            linkInput.style.pointerEvents = 'auto';
+        } else {
+            linkInput.disabled = true;
+            statusSpan.textContent = 'Off';
+            linkInput.style.opacity = '0.5';
+            linkInput.style.pointerEvents = 'none';
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         // Pre-select category option inside custom dropdown component on load
         const initialVal = document.getElementById('cs_category_slug').value;
@@ -141,6 +226,12 @@
             if (firstOption) {
                 selectCustomOption(firstOption);
             }
+        }
+
+        // Initialize toggle switch state
+        const toggleBtn = document.getElementById('show_link_toggle');
+        if (toggleBtn) {
+            toggleLinkInput(toggleBtn);
         }
     });
 
@@ -210,8 +301,19 @@
         const htmlContent = quill.getSemanticHTML();
         document.getElementById('cs_full_details_hidden').value = htmlContent;
 
+        const linkInput = document.getElementById('cs_link');
+        const wasDisabled = linkInput.disabled;
+        if (wasDisabled) {
+            linkInput.disabled = false;
+        }
+
         const form = document.getElementById('caseStudyForm');
         const formData = new FormData(form);
+
+        if (wasDisabled) {
+            linkInput.disabled = true;
+        }
+
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
         // Check if category slug is selected
