@@ -1,0 +1,13 @@
+image: atlassian/default-image:5
+
+clone:
+  depth: full
+
+pipelines:
+  branches:
+    main:
+      - step:
+          name: Mirror main to GitHub
+          script:
+            - git remote add github git@github.com:sasindu7needle-dotcom/7needle-web.git
+            - git push github HEAD:refs/heads/main
