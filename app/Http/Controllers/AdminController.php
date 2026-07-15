@@ -881,6 +881,16 @@ class AdminController extends Controller
                         File::delete($filePath);
                     }
                 }
+                // Delete sub-images
+                $subImgs = $cs['sub_images'] ?? [];
+                foreach ($subImgs as $subImg) {
+                    if (!empty($subImg) && str_starts_with($subImg, '/uploads/')) {
+                        $filePath = base_path($subImg);
+                        if (File::exists($filePath)) {
+                            File::delete($filePath);
+                        }
+                    }
+                }
             }
         }
 
@@ -914,7 +924,8 @@ class AdminController extends Controller
             'image_url' => 'nullable|string',
             'remove_image' => 'nullable|string',
             'link' => 'nullable|string',
-            'show_link' => 'nullable|string'
+            'show_link' => 'nullable|string',
+            'sub_image_configs' => 'nullable|string'
         ]);
 
         $data = $this->getCaseStudiesData();
@@ -970,6 +981,79 @@ class AdminController extends Controller
             $imageUrl = $defaultCsImg;
         }
 
+        // Handle Sub-images
+        $oldSubImages = [];
+        if ($isEdit) {
+            foreach ($caseStudies as $cs) {
+                if ($cs['id'] === $id) {
+                    $oldSubImages = $cs['sub_images'] ?? [];
+                    break;
+                }
+            }
+        }
+
+        $newSubImages = [];
+        $configs = [];
+        if ($request->filled('sub_image_configs')) {
+            $configs = json_decode($request->input('sub_image_configs'), true) ?: [];
+        }
+
+        foreach ($configs as $cfg) {
+            if ($cfg['type'] === 'existing') {
+                $newSubImages[] = $cfg['url'];
+            } elseif ($cfg['type'] === 'changed') {
+                if ($request->hasFile($cfg['file_key'])) {
+                    // Delete the old sub-image if it is local
+                    $oldUrl = $cfg['url'] ?? '';
+                    if (!empty($oldUrl) && str_starts_with($oldUrl, '/uploads/')) {
+                        $oldPath = base_path($oldUrl);
+                        if (File::exists($oldPath)) {
+                            File::delete($oldPath);
+                        }
+                    }
+
+                    $file = $request->file($cfg['file_key']);
+                    $uploadFolder = 'uploads/case-studies';
+                    $uploadPath = base_path($uploadFolder);
+
+                    if (!File::exists($uploadPath)) {
+                        File::makeDirectory($uploadPath, 0755, true);
+                    }
+
+                    $fileName = 'cs_sub_' . uniqid() . '_' . time() . '.' . $file->getClientOriginalExtension();
+                    $file->move($uploadPath, $fileName);
+                    $newSubImages[] = '/' . $uploadFolder . '/' . $fileName;
+                } else {
+                    $newSubImages[] = $cfg['url'] ?? '';
+                }
+            } elseif ($cfg['type'] === 'new') {
+                if ($request->hasFile($cfg['file_key'])) {
+                    $file = $request->file($cfg['file_key']);
+                    $uploadFolder = 'uploads/case-studies';
+                    $uploadPath = base_path($uploadFolder);
+
+                    if (!File::exists($uploadPath)) {
+                        File::makeDirectory($uploadPath, 0755, true);
+                    }
+
+                    $fileName = 'cs_sub_' . uniqid() . '_' . time() . '.' . $file->getClientOriginalExtension();
+                    $file->move($uploadPath, $fileName);
+                    $newSubImages[] = '/' . $uploadFolder . '/' . $fileName;
+                }
+            }
+        }
+
+        // Clean up any deleted sub-images from disk
+        $deletedSubImages = array_diff($oldSubImages, $newSubImages);
+        foreach ($deletedSubImages as $delImg) {
+            if (!empty($delImg) && str_starts_with($delImg, '/uploads/')) {
+                $delPath = base_path($delImg);
+                if (File::exists($delPath)) {
+                    File::delete($delPath);
+                }
+            }
+        }
+
         $updatedCS = [
             'id' => $id,
             'post_order' => $postOrder,
@@ -981,7 +1065,8 @@ class AdminController extends Controller
             'metric' => $metric,
             'tags' => array_values($tags),
             'link' => $link,
-            'show_link' => $showLink
+            'show_link' => $showLink,
+            'sub_images' => $newSubImages
         ];
 
         $found = false;
@@ -1031,6 +1116,16 @@ class AdminController extends Controller
                     $filePath = base_path($img);
                     if (File::exists($filePath)) {
                         File::delete($filePath);
+                    }
+                }
+                // Delete sub-images
+                $subImgs = $cs['sub_images'] ?? [];
+                foreach ($subImgs as $subImg) {
+                    if (!empty($subImg) && str_starts_with($subImg, '/uploads/')) {
+                        $filePath = base_path($subImg);
+                        if (File::exists($filePath)) {
+                            File::delete($filePath);
+                        }
                     }
                 }
                 break;

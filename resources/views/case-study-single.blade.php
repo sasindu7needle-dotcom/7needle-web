@@ -4,12 +4,141 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="{{ Str::limit($caseStudy['description'], 160) }}">
+    
+    <!-- Open Graph / Facebook / LinkedIn Meta Tags -->
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="{{ $caseStudy['title'] }}">
+    <meta property="og:description" content="{{ Str::limit(strip_tags($caseStudy['description']), 200) }}">
+    <meta property="og:image" content="{{ $caseStudy['image_url'] ? asset($caseStudy['image_url']) : 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=600&h=450&fit=crop' }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:site_name" content="7Needle">
     <title>{{ $caseStudy['title'] }} - 7Needle Case Study</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="icon" href="{{ asset('logo/favicon.png') }}" type="image/png">
     @vite(['resources/css/app.css'])
+    <style>
+        .cs-gallery-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            border-color: var(--primary-blue) !important;
+        }
+        .cs-gallery-item:hover img {
+            transform: scale(1.05);
+        }
+        
+        /* Lightbox Styles */
+        .cs-lightbox {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(10, 15, 20, 0.95);
+            backdrop-filter: blur(10px);
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .cs-lightbox.show {
+            display: flex;
+            opacity: 1;
+        }
+        .cs-lightbox-content {
+            position: relative;
+            max-width: 85%;
+            max-height: 80%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .cs-lightbox-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .cs-lightbox-img.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .cs-lightbox-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 32px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .cs-lightbox-close:hover {
+            color: var(--primary-blue);
+        }
+        .cs-lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 24px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .cs-lightbox-nav:hover {
+            background: var(--primary-blue);
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 12px rgba(12, 183, 160, 0.4);
+        }
+        .cs-lightbox-prev {
+            left: -80px;
+        }
+        .cs-lightbox-next {
+            right: -80px;
+        }
+        .cs-lightbox-counter {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-light-gray);
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 768px) {
+            .cs-lightbox-prev {
+                left: -20px;
+                background: rgba(10, 15, 20, 0.8);
+            }
+            .cs-lightbox-next {
+                right: -20px;
+                background: rgba(10, 15, 20, 0.8);
+            }
+            .cs-lightbox-close {
+                top: -50px;
+                right: 10px;
+            }
+        }
+    </style>
 </head>
 <body class="cs-single-body-page">
 
@@ -87,6 +216,19 @@
         <div class="cs-single-layout-grid">
             <!-- Left Side: Description -->
             <div class="cs-single-main-col">
+                @if(!empty($caseStudy['sub_images']) && is_array($caseStudy['sub_images']) && count($caseStudy['sub_images']) > 0)
+                    <div class="cs-single-description-box" style="margin-top: 0; margin-bottom: 40px;">
+                        <h2>Project Gallery</h2>
+                        <div class="cs-gallery-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-top: 20px;">
+                            @foreach($caseStudy['sub_images'] as $index => $subImg)
+                                <div class="cs-gallery-item" style="position: relative; overflow: hidden; border-radius: 8px; aspect-ratio: 4/3; cursor: pointer; border: 1px solid var(--border-light); transition: transform 0.3s ease, box-shadow 0.3s ease; background: rgba(0, 0, 0, 0.25);" onclick="openLightbox({{ $index }})">
+                                    <img src="{{ asset($subImg) }}" alt="Gallery Image {{ $index + 1 }}" style="width: 100%; height: 100%; object-fit: contain; transition: transform 0.5s ease;">
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
                 <div class="cs-single-description-box" style="margin-top: 0;">
                     <h2>Project Overview</h2>
                     <p class="cs-single-desc-text">{{ $caseStudy['description'] }}</p>
@@ -193,6 +335,19 @@
     </div>
 </footer>
 
+<!-- ===== LIGHTBOX MODAL ===== -->
+@if(!empty($caseStudy['sub_images']) && is_array($caseStudy['sub_images']) && count($caseStudy['sub_images']) > 0)
+    <div id="csLightbox" class="cs-lightbox" onclick="closeLightboxOnClickOutside(event)">
+        <div class="cs-lightbox-content">
+            <button class="cs-lightbox-close" onclick="closeLightbox()">&times;</button>
+            <button class="cs-lightbox-nav cs-lightbox-prev" onclick="navigateLightbox(-1); event.stopPropagation();">&lsaquo;</button>
+            <img id="csLightboxImg" class="cs-lightbox-img" src="" alt="Lightbox Image">
+            <button class="cs-lightbox-nav cs-lightbox-next" onclick="navigateLightbox(1); event.stopPropagation();">&rsaquo;</button>
+            <div id="csLightboxCounter" class="cs-lightbox-counter">1 / 1</div>
+        </div>
+    </div>
+@endif
+
 <script>
 (function() {
     'use strict';
@@ -248,9 +403,81 @@
             bar.style.width = scrolled + '%';
         }
     });
-
 })();
 </script>
+
+@if(!empty($caseStudy['sub_images']) && is_array($caseStudy['sub_images']) && count($caseStudy['sub_images']) > 0)
+<script>
+    (function() {
+        let lightboxIndex = 0;
+        const lightboxImages = {!! json_encode(array_map('asset', $caseStudy['sub_images'])) !!};
+        
+        window.openLightbox = function(index) {
+            lightboxIndex = index;
+            const lightbox = document.getElementById('csLightbox');
+            const img = document.getElementById('csLightboxImg');
+            const counter = document.getElementById('csLightboxCounter');
+            
+            if (lightbox && img && counter) {
+                img.src = lightboxImages[lightboxIndex];
+                counter.textContent = `${lightboxIndex + 1} / ${lightboxImages.length}`;
+                lightbox.classList.add('show');
+                document.body.style.overflow = 'hidden';
+                setTimeout(() => {
+                    img.classList.add('active');
+                }, 50);
+            }
+        };
+        
+        window.closeLightbox = function() {
+            const lightbox = document.getElementById('csLightbox');
+            const img = document.getElementById('csLightboxImg');
+            if (lightbox && img) {
+                img.classList.remove('active');
+                setTimeout(() => {
+                    lightbox.classList.remove('show');
+                    document.body.style.overflow = '';
+                }, 300);
+            }
+        };
+        
+        window.closeLightboxOnClickOutside = function(event) {
+            const content = document.querySelector('.cs-lightbox-content');
+            if (content && !content.contains(event.target)) {
+                window.closeLightbox();
+            }
+        };
+        
+        window.navigateLightbox = function(direction) {
+            lightboxIndex = (lightboxIndex + direction + lightboxImages.length) % lightboxImages.length;
+            const img = document.getElementById('csLightboxImg');
+            const counter = document.getElementById('csLightboxCounter');
+            if (img && counter) {
+                img.classList.remove('active');
+                setTimeout(() => {
+                    img.src = lightboxImages[lightboxIndex];
+                    counter.textContent = `${lightboxIndex + 1} / ${lightboxImages.length}`;
+                    img.classList.add('active');
+                }, 200);
+            }
+        };
+        
+        // Add keyboard controls for lightbox
+        document.addEventListener('keydown', (e) => {
+            const lightbox = document.getElementById('csLightbox');
+            if (lightbox && lightbox.classList.contains('show')) {
+                if (e.key === 'Escape') {
+                    window.closeLightbox();
+                } else if (e.key === 'ArrowLeft') {
+                    window.navigateLightbox(-1);
+                } else if (e.key === 'ArrowRight') {
+                    window.navigateLightbox(1);
+                }
+            }
+        });
+    })();
+</script>
+@endif
 
 </body>
 </html>
