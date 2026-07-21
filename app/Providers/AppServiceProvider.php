@@ -21,8 +21,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         view()->composer('*', function ($view) {
-            $headerPath = storage_path('app/header_settings.json');
-            $footerPath = storage_path('app/footer_settings.json');
+            $contentRoot = rtrim((string) config('site.content_root'), '/\\');
+            $headerPath = $contentRoot.DIRECTORY_SEPARATOR.'header_settings.json';
+            $footerPath = $contentRoot.DIRECTORY_SEPARATOR.'footer_settings.json';
 
             $headerSettings = file_exists($headerPath) ? json_decode(file_get_contents($headerPath), true) : [];
             $footerSettings = file_exists($footerPath) ? json_decode(file_get_contents($footerPath), true) : [];

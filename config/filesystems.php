@@ -47,6 +47,17 @@ return [
             'report' => false,
         ],
 
+        'media' => [
+            'driver' => 'local',
+            'root' => env('MEDIA_STORAGE_PATH') ?: rtrim(
+                env('PERSISTENT_STORAGE_PATH') ?: storage_path('app'),
+                '/\\'
+            ).DIRECTORY_SEPARATOR.'media',
+            'visibility' => 'public',
+            'throw' => true,
+            'report' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
@@ -75,7 +86,6 @@ return [
 
     'links' => [
         public_path('storage') => storage_path('app/public'),
-        public_path('uploads') => base_path('uploads'),
     ],
 
 ];
