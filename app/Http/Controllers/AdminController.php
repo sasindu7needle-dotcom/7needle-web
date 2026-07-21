@@ -5,17 +5,69 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminController extends Controller
 {
+    private function contentPath(string $file = ''): string
+    {
+        $root = rtrim((string) config('site.content_root'), '/\\');
+
+        return $file === '' ? $root : $root.DIRECTORY_SEPARATOR.ltrim($file, '/\\');
+    }
+
+    private function storeMedia($file, string $uploadFolder, string $fileName): string
+    {
+        $directory = trim(preg_replace('#^uploads/?#', '', $uploadFolder), '/\\');
+        $path = $file->storeAs($directory, $fileName, 'media');
+
+        return '/uploads/'.str_replace('\\', '/', $path);
+    }
+
+    private function deleteMedia(?string $url): void
+    {
+        if (!$url || !str_starts_with($url, '/uploads/')) {
+            return;
+        }
+
+        $relativePath = ltrim(substr(parse_url($url, PHP_URL_PATH), strlen('/uploads/')), '/\\');
+        if ($relativePath === '' || str_contains($relativePath, '..')) {
+            return;
+        }
+
+        Storage::disk('media')->delete($relativePath);
+
+        // Allow images created by the old base_path/public_path implementation
+        // to be removed cleanly after upgrading.
+        foreach ([base_path('uploads/'.$relativePath), public_path('uploads/'.$relativePath)] as $legacyPath) {
+            if (File::isFile($legacyPath)) {
+                File::delete($legacyPath);
+            }
+        }
+    }
+
+    public function showUploadedMedia(string $path): BinaryFileResponse
+    {
+        $path = ltrim(str_replace('\\', '/', $path), '/');
+        if ($path === '' || str_contains($path, '..') || !Storage::disk('media')->exists($path)) {
+            abort(404);
+        }
+
+        return response()->file(Storage::disk('media')->path($path), [
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     private function getContactSubmissionsPath()
     {
-        return storage_path('app/contact_submissions.json');
+        return $this->contentPath('contact_submissions.json');
     }
 
     private function getCareerApplicationsPath()
     {
-        return storage_path('app/career_applications.json');
+        return $this->contentPath('career_applications.json');
     }
 
     /**
@@ -27,8 +79,8 @@ class AdminController extends Controller
         $careerPath = $this->getCareerApplicationsPath();
 
         // Create storage/app directory if it doesn't exist
-        if (!File::exists(storage_path('app'))) {
-            File::makeDirectory(storage_path('app'), 0755, true);
+        if (!File::exists($this->contentPath())) {
+            File::makeDirectory($this->contentPath(), 0755, true);
         }
 
         if (!File::exists($contactPath)) {
@@ -161,7 +213,7 @@ class AdminController extends Controller
 
         // Load Homepage settings
         $homepageSettings = [];
-        $settingsPath = storage_path('app/homepage_settings.json');
+        $settingsPath = $this->contentPath('homepage_settings.json');
         if (File::exists($settingsPath)) {
             $homepageSettings = json_decode(File::get($settingsPath), true) ?: [];
         }
@@ -199,7 +251,7 @@ class AdminController extends Controller
             'new_client_logos.*' => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096'
         ]);
 
-        $settingsPath = storage_path('app/homepage_settings.json');
+        $settingsPath = $this->contentPath('homepage_settings.json');
         $settings = [];
         if (File::exists($settingsPath)) {
             $settings = json_decode(File::get($settingsPath), true) ?: [];
@@ -217,62 +269,44 @@ class AdminController extends Controller
 
         // Handle Image Uploads
         $uploadFolder = 'uploads/homepage';
-        $uploadPath = base_path($uploadFolder);
-
-        // Ensure directory exists
-        if (!File::exists($uploadPath)) {
-            File::makeDirectory($uploadPath, 0755, true);
-        }
 
         if ($request->hasFile('hero_img_main')) {
             $file = $request->file('hero_img_main');
             $fileName = 'hero_main_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadPath, $fileName);
-            $settings['hero_img_main'] = '/' . $uploadFolder . '/' . $fileName;
+            $this->deleteMedia($settings['hero_img_main'] ?? null);
+            $settings['hero_img_main'] = $this->storeMedia($file, $uploadFolder, $fileName);
         } elseif ($request->input('remove_hero_img_main') === '1') {
-            if (!empty($settings['hero_img_main'])) {
-                $oldPath = base_path($settings['hero_img_main']);
-                if (File::exists($oldPath)) File::delete($oldPath);
-            }
+            $this->deleteMedia($settings['hero_img_main'] ?? null);
             unset($settings['hero_img_main']);
         }
 
         if ($request->hasFile('hero_img_small')) {
             $file = $request->file('hero_img_small');
             $fileName = 'hero_small_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadPath, $fileName);
-            $settings['hero_img_small'] = '/' . $uploadFolder . '/' . $fileName;
+            $this->deleteMedia($settings['hero_img_small'] ?? null);
+            $settings['hero_img_small'] = $this->storeMedia($file, $uploadFolder, $fileName);
         } elseif ($request->input('remove_hero_img_small') === '1') {
-            if (!empty($settings['hero_img_small'])) {
-                $oldPath = base_path($settings['hero_img_small']);
-                if (File::exists($oldPath)) File::delete($oldPath);
-            }
+            $this->deleteMedia($settings['hero_img_small'] ?? null);
             unset($settings['hero_img_small']);
         }
 
         if ($request->hasFile('about_img_left')) {
             $file = $request->file('about_img_left');
             $fileName = 'about_left_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadPath, $fileName);
-            $settings['about_img_left'] = '/' . $uploadFolder . '/' . $fileName;
+            $this->deleteMedia($settings['about_img_left'] ?? null);
+            $settings['about_img_left'] = $this->storeMedia($file, $uploadFolder, $fileName);
         } elseif ($request->input('remove_about_img_left') === '1') {
-            if (!empty($settings['about_img_left'])) {
-                $oldPath = base_path($settings['about_img_left']);
-                if (File::exists($oldPath)) File::delete($oldPath);
-            }
+            $this->deleteMedia($settings['about_img_left'] ?? null);
             unset($settings['about_img_left']);
         }
 
         if ($request->hasFile('about_img_right')) {
             $file = $request->file('about_img_right');
             $fileName = 'about_right_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadPath, $fileName);
-            $settings['about_img_right'] = '/' . $uploadFolder . '/' . $fileName;
+            $this->deleteMedia($settings['about_img_right'] ?? null);
+            $settings['about_img_right'] = $this->storeMedia($file, $uploadFolder, $fileName);
         } elseif ($request->input('remove_about_img_right') === '1') {
-            if (!empty($settings['about_img_right'])) {
-                $oldPath = base_path($settings['about_img_right']);
-                if (File::exists($oldPath)) File::delete($oldPath);
-            }
+            $this->deleteMedia($settings['about_img_right'] ?? null);
             unset($settings['about_img_right']);
         }
 
@@ -282,13 +316,15 @@ class AdminController extends Controller
         if ($request->hasFile('new_client_logos')) {
             foreach ($request->file('new_client_logos') as $file) {
                 $fileName = 'client_logo_' . uniqid() . '_' . time() . '.' . $file->getClientOriginalExtension();
-                $file->move($uploadPath, $fileName);
-                $clientLogos[] = '/' . $uploadFolder . '/' . $fileName;
+                $clientLogos[] = $this->storeMedia($file, $uploadFolder, $fileName);
             }
         }
 
         $settings['client_logos'] = $clientLogos;
 
+        if (!File::exists($this->contentPath())) {
+            File::makeDirectory($this->contentPath(), 0755, true);
+        }
         File::put($settingsPath, json_encode($settings, JSON_PRETTY_PRINT));
 
         return response()->json(['success' => true, 'message' => 'Homepage settings saved successfully.']);
@@ -570,7 +606,7 @@ class AdminController extends Controller
 
     private function getCaseStudiesPath()
     {
-        return storage_path('app/case_studies.json');
+        return $this->contentPath('case_studies.json');
     }
 
     private function getDefaultClientFeedback()
@@ -876,10 +912,7 @@ class AdminController extends Controller
             if ($cs['category_slug'] === $slug) {
                 $img = $cs['image_url'] ?? '';
                 if (!empty($img) && str_starts_with($img, '/uploads/')) {
-                    $filePath = base_path($img);
-                    if (File::exists($filePath)) {
-                        File::delete($filePath);
-                    }
+                    $this->deleteMedia($img);
                 }
             }
         }
@@ -946,26 +979,17 @@ class AdminController extends Controller
         if ($request->hasFile('image')) {
             // Delete old image first if it is local
             if (!empty($imageUrl) && str_starts_with($imageUrl, '/uploads/')) {
-                $oldPath = base_path($imageUrl);
-                if (File::exists($oldPath)) File::delete($oldPath);
+                $this->deleteMedia($imageUrl);
             }
 
             $file = $request->file('image');
             $uploadFolder = 'uploads/case-studies';
-            $uploadPath = base_path($uploadFolder);
-
-            if (!File::exists($uploadPath)) {
-                File::makeDirectory($uploadPath, 0755, true);
-            }
-
             $fileName = 'cs_' . uniqid() . '_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadPath, $fileName);
-            $imageUrl = '/' . $uploadFolder . '/' . $fileName;
+            $imageUrl = $this->storeMedia($file, $uploadFolder, $fileName);
         } elseif ($request->input('remove_image') === '1') {
             // Delete old uploaded file if it was custom local file
             if (!empty($imageUrl) && str_starts_with($imageUrl, '/uploads/')) {
-                $oldPath = base_path($imageUrl);
-                if (File::exists($oldPath)) File::delete($oldPath);
+                $this->deleteMedia($imageUrl);
             }
             $imageUrl = $defaultCsImg;
         }
@@ -1028,10 +1052,7 @@ class AdminController extends Controller
             if ($cs['id'] === $id) {
                 $img = $cs['image_url'] ?? '';
                 if (!empty($img) && str_starts_with($img, '/uploads/')) {
-                    $filePath = base_path($img);
-                    if (File::exists($filePath)) {
-                        File::delete($filePath);
-                    }
+                    $this->deleteMedia($img);
                 }
                 break;
             }
@@ -1101,25 +1122,16 @@ class AdminController extends Controller
         if ($request->hasFile('avatar')) {
             // Delete old avatar first if it is local
             if (!empty($avatarUrl) && str_starts_with($avatarUrl, '/uploads/')) {
-                $oldPath = base_path($avatarUrl);
-                if (File::exists($oldPath)) File::delete($oldPath);
+                $this->deleteMedia($avatarUrl);
             }
 
             $file = $request->file('avatar');
             $uploadFolder = 'uploads/client-feedback';
-            $uploadPath = base_path($uploadFolder);
-
-            if (!File::exists($uploadPath)) {
-                File::makeDirectory($uploadPath, 0755, true);
-            }
-
             $fileName = 'feedback_' . uniqid() . '_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadPath, $fileName);
-            $avatarUrl = '/' . $uploadFolder . '/' . $fileName;
+            $avatarUrl = $this->storeMedia($file, $uploadFolder, $fileName);
         } elseif ($request->input('remove_avatar') === '1') {
             if (!empty($avatarUrl) && str_starts_with($avatarUrl, '/uploads/')) {
-                $oldPath = base_path($avatarUrl);
-                if (File::exists($oldPath)) File::delete($oldPath);
+                $this->deleteMedia($avatarUrl);
             }
             $avatarUrl = $defaultAvatar;
         }
@@ -1168,10 +1180,7 @@ class AdminController extends Controller
             if ($testimonial['id'] === $id) {
                 $avatar = $testimonial['avatar_url'] ?? '';
                 if (!empty($avatar) && str_starts_with($avatar, '/uploads/')) {
-                    $filePath = base_path($avatar);
-                    if (File::exists($filePath)) {
-                        File::delete($filePath);
-                    }
+                    $this->deleteMedia($avatar);
                 }
                 break;
             }
@@ -1189,7 +1198,7 @@ class AdminController extends Controller
 
     private function getPageSettingsPath($page)
     {
-        return storage_path('app/' . $page . '_settings.json');
+        return $this->contentPath($page.'_settings.json');
     }
 
     public function getPageSettings($page)
@@ -1381,8 +1390,8 @@ class AdminController extends Controller
 
     private function savePageSettings($page, array $settings)
     {
-        if (!File::exists(storage_path('app'))) {
-            File::makeDirectory(storage_path('app'), 0755, true);
+        if (!File::exists($this->contentPath())) {
+            File::makeDirectory($this->contentPath(), 0755, true);
         }
 
         File::put($this->getPageSettingsPath($page), json_encode($settings, JSON_PRETTY_PRINT));
@@ -1567,36 +1576,24 @@ class AdminController extends Controller
 
         // Handle Image Uploads
         $uploadFolder = 'uploads/about';
-        $uploadPath = base_path($uploadFolder);
-
-        // Ensure directory exists
-        if (!File::exists($uploadPath)) {
-            File::makeDirectory($uploadPath, 0755, true);
-        }
 
         if ($request->hasFile('about_img_left')) {
             $file = $request->file('about_img_left');
             $fileName = 'about_left_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadPath, $fileName);
-            $settings['about_img_left'] = '/' . $uploadFolder . '/' . $fileName;
+            $this->deleteMedia($settings['about_img_left'] ?? null);
+            $settings['about_img_left'] = $this->storeMedia($file, $uploadFolder, $fileName);
         } elseif ($request->input('remove_about_img_left') === '1') {
-            if (!empty($settings['about_img_left'])) {
-                $oldPath = base_path($settings['about_img_left']);
-                if (File::exists($oldPath)) File::delete($oldPath);
-            }
+            $this->deleteMedia($settings['about_img_left'] ?? null);
             unset($settings['about_img_left']);
         }
 
         if ($request->hasFile('about_img_right')) {
             $file = $request->file('about_img_right');
             $fileName = 'about_right_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadPath, $fileName);
-            $settings['about_img_right'] = '/' . $uploadFolder . '/' . $fileName;
+            $this->deleteMedia($settings['about_img_right'] ?? null);
+            $settings['about_img_right'] = $this->storeMedia($file, $uploadFolder, $fileName);
         } elseif ($request->input('remove_about_img_right') === '1') {
-            if (!empty($settings['about_img_right'])) {
-                $oldPath = base_path($settings['about_img_right']);
-                if (File::exists($oldPath)) File::delete($oldPath);
-            }
+            $this->deleteMedia($settings['about_img_right'] ?? null);
             unset($settings['about_img_right']);
         }
 
@@ -1610,18 +1607,15 @@ class AdminController extends Controller
 
                 if ($request->hasFile("team_photos.{$index}")) {
                     if (!empty($memberImg) && str_starts_with($memberImg, '/' . $uploadFolder)) {
-                        $oldPath = base_path($memberImg);
-                        if (File::exists($oldPath)) File::delete($oldPath);
+                        $this->deleteMedia($memberImg);
                     }
 
                     $file = $request->file("team_photos.{$index}");
                     $fileName = 'member_' . time() . '_' . $index . '.' . $file->getClientOriginalExtension();
-                    $file->move($uploadPath, $fileName);
-                    $memberImg = '/' . $uploadFolder . '/' . $fileName;
+                    $memberImg = $this->storeMedia($file, $uploadFolder, $fileName);
                 } elseif (($memberData['remove_img'] ?? '0') === '1') {
                     if (!empty($memberImg) && str_starts_with($memberImg, '/' . $uploadFolder)) {
-                        $oldPath = base_path($memberImg);
-                        if (File::exists($oldPath)) File::delete($oldPath);
+                        $this->deleteMedia($memberImg);
                     }
                     $memberImg = '';
                 }
@@ -1641,8 +1635,7 @@ class AdminController extends Controller
         foreach ($oldTeamMembers as $oldMember) {
             $oldImg = $oldMember['img'] ?? '';
             if (!empty($oldImg) && str_starts_with($oldImg, '/' . $uploadFolder) && !in_array($oldImg, $newImages)) {
-                $oldPath = base_path($oldImg);
-                if (File::exists($oldPath)) File::delete($oldPath);
+                $this->deleteMedia($oldImg);
             }
         }
 
@@ -1817,26 +1810,17 @@ class AdminController extends Controller
         if ($request->hasFile('image')) {
             // Delete old image first if it is local
             if (!empty($imageUrl) && str_starts_with($imageUrl, '/uploads/')) {
-                $oldPath = base_path($imageUrl);
-                if (File::exists($oldPath)) File::delete($oldPath);
+                $this->deleteMedia($imageUrl);
             }
 
             $file = $request->file('image');
             $uploadFolder = 'uploads/news';
-            $uploadPath = base_path($uploadFolder);
-
-            if (!File::exists($uploadPath)) {
-                File::makeDirectory($uploadPath, 0755, true);
-            }
-
             $fileName = 'news_' . uniqid() . '_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadPath, $fileName);
-            $imageUrl = '/' . $uploadFolder . '/' . $fileName;
+            $imageUrl = $this->storeMedia($file, $uploadFolder, $fileName);
         } elseif ($request->input('remove_image') === '1') {
             // Delete old uploaded file if it was custom local file
             if (!empty($imageUrl) && str_starts_with($imageUrl, '/uploads/')) {
-                $oldPath = base_path($imageUrl);
-                if (File::exists($oldPath)) File::delete($oldPath);
+                $this->deleteMedia($imageUrl);
             }
             $imageUrl = $defaultImg;
         }
@@ -1888,8 +1872,7 @@ class AdminController extends Controller
             } else {
                 $img = $art['image_url'] ?? '';
                 if (!empty($img) && str_starts_with($img, '/uploads/')) {
-                    $filePath = base_path($img);
-                    if (File::exists($filePath)) File::delete($filePath);
+                    $this->deleteMedia($img);
                 }
             }
         }
@@ -1941,8 +1924,8 @@ class AdminController extends Controller
             return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
         }
 
-        $headerPath = storage_path('app/header_settings.json');
-        $footerPath = storage_path('app/footer_settings.json');
+        $headerPath = $this->contentPath('header_settings.json');
+        $footerPath = $this->contentPath('footer_settings.json');
 
         $headerSettings = file_exists($headerPath) ? json_decode(file_get_contents($headerPath), true) : [];
         $footerSettings = file_exists($footerPath) ? json_decode(file_get_contents($footerPath), true) : [];
@@ -1982,35 +1965,29 @@ class AdminController extends Controller
             return redirect()->route('admin.login')->withErrors(['login_error' => 'Unauthorized access. Please login first.']);
         }
 
-        $headerPath = storage_path('app/header_settings.json');
-        $footerPath = storage_path('app/footer_settings.json');
+        $headerPath = $this->contentPath('header_settings.json');
+        $footerPath = $this->contentPath('footer_settings.json');
 
         $headerSettings = file_exists($headerPath) ? json_decode(file_get_contents($headerPath), true) : [];
         $footerSettings = file_exists($footerPath) ? json_decode(file_get_contents($footerPath), true) : [];
 
         // Handle uploads
         $uploadFolder = 'uploads';
-        $uploadPath = base_path($uploadFolder);
-
-        // Ensure directory exists
-        if (!File::exists($uploadPath)) {
-            File::makeDirectory($uploadPath, 0755, true);
-        }
 
         // Header logo
         if ($request->hasFile('header_logo')) {
             $file = $request->file('header_logo');
             $fileName = 'header_logo_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadPath, $fileName);
-            $headerSettings['logo_url'] = '/' . $uploadFolder . '/' . $fileName;
+            $this->deleteMedia($headerSettings['logo_url'] ?? null);
+            $headerSettings['logo_url'] = $this->storeMedia($file, $uploadFolder, $fileName);
         }
 
         // Footer logo
         if ($request->hasFile('footer_logo')) {
             $file = $request->file('footer_logo');
             $fileName = 'footer_logo_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadPath, $fileName);
-            $footerSettings['logo_url'] = '/' . $uploadFolder . '/' . $fileName;
+            $this->deleteMedia($footerSettings['logo_url'] ?? null);
+            $footerSettings['logo_url'] = $this->storeMedia($file, $uploadFolder, $fileName);
         }
 
         // Save header navigation links text changes and social links
@@ -2034,6 +2011,9 @@ class AdminController extends Controller
         $footerSettings['facebook_url'] = $request->input('footer_facebook_url', '#');
         $footerSettings['linkedin_url'] = $request->input('footer_linkedin_url', '#');
 
+        if (!File::exists($this->contentPath())) {
+            File::makeDirectory($this->contentPath(), 0755, true);
+        }
         File::put($headerPath, json_encode($headerSettings, JSON_PRETTY_PRINT));
         File::put($footerPath, json_encode($footerSettings, JSON_PRETTY_PRINT));
 

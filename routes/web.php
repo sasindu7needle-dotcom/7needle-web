@@ -3,8 +3,14 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
 
+// Serve deployment-persistent media without requiring a public symlink. Files
+// that still exist in public/uploads are served directly by the web server.
+Route::get('/uploads/{path}', [AdminController::class, 'showUploadedMedia'])
+    ->where('path', '.*')
+    ->name('media.show');
+
 Route::get('/', function () {
-    $settingsPath = storage_path('app/homepage_settings.json');
+    $settingsPath = rtrim((string) config('site.content_root'), '/\\').DIRECTORY_SEPARATOR.'homepage_settings.json';
     $settings = [];
     if (file_exists($settingsPath)) {
         $settings = json_decode(file_get_contents($settingsPath), true);
@@ -138,4 +144,3 @@ Route::post('/api/admin/case-studies/feedback', [AdminController::class, 'saveCl
 Route::delete('/api/admin/case-studies/feedback/{id}', [AdminController::class, 'deleteClientFeedback']);
 Route::post('/api/admin/news/articles', [AdminController::class, 'saveArticle']);
 Route::delete('/api/admin/news/articles/{id}', [AdminController::class, 'deleteArticle']);
-
